@@ -1,0 +1,6 @@
+__pycache__/
+/.rumor-venv/
+/rumor_game.db
+/static/uploads/
+/.idea/
+.DS_Store

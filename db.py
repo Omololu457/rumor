@@ -3,7 +3,7 @@ import os
 import sqlite3
 from threading import Lock
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "..", "rumor_game.db")
+DB_PATH = os.environ.get("RUMOR_DB_PATH", os.path.join(os.path.dirname(__file__), "rumor_game.db"))
 
 _lock = Lock()
 

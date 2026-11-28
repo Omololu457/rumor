@@ -1,30 +1,722 @@
 [
-  {"text": "{subject} has been quietly job-hunting behind their team's back.", "truth_status": "True", "base_severity": "Medium", "category": "career", "subjects_needed": 1},
-  {"text": "{subject} borrowed money from three different people and hasn't paid any of them back.", "truth_status": "True", "base_severity": "Medium", "category": "financial", "subjects_needed": 1},
-  {"text": "{subject} and {subject2} have been secretly seeing each other for months.", "truth_status": "True", "base_severity": "High", "category": "romantic", "subjects_needed": 2},
-  {"text": "{subject} is pregnant and hasn't told their family yet.", "truth_status": "True", "base_severity": "High", "category": "family", "subjects_needed": 1},
-  {"text": "{subject} has relapsed and is hiding it from everyone close to them.", "truth_status": "True", "base_severity": "Severe", "category": "health", "subjects_needed": 1},
-  {"text": "{subject} copied someone else's work and passed it off as their own.", "truth_status": "True", "base_severity": "Medium", "category": "academic", "subjects_needed": 1},
-  {"text": "{subject} has a fake account they use to keep tabs on their ex.", "truth_status": "True", "base_severity": "Medium", "category": "digital", "subjects_needed": 1},
-  {"text": "{subject} threw out {subject2}'s leftovers on purpose out of spite.", "truth_status": "True", "base_severity": "Low", "category": "petty", "subjects_needed": 2},
-  {"text": "{subject} never actually returned that hoodie they swore they gave back.", "truth_status": "True", "base_severity": "Low", "category": "petty", "subjects_needed": 1},
-  {"text": "{subject} started the seating chart drama on purpose to get a better spot.", "truth_status": "True", "base_severity": "Low", "category": "petty", "subjects_needed": 1},
-  {"text": "{subject} torpedoed {subject2}'s project on purpose to look better in front of the boss.", "truth_status": "True", "base_severity": "High", "category": "career", "subjects_needed": 2},
-
-  {"text": "{subject} is secretly engaged and hasn't announced it.", "truth_status": "Semi-True", "base_severity": "Medium", "category": "romantic", "subjects_needed": 1},
-  {"text": "{subject} is the reason {subject2} and their partner broke up.", "truth_status": "Semi-True", "base_severity": "High", "category": "romantic", "subjects_needed": 2},
-  {"text": "{subject} has been skimming from the shared expense fund.", "truth_status": "Semi-True", "base_severity": "High", "category": "financial", "subjects_needed": 1},
-  {"text": "{subject} is failing out of their program and covering it up.", "truth_status": "Semi-True", "base_severity": "Medium", "category": "academic", "subjects_needed": 1},
-  {"text": "{subject} read {subject2}'s messages without asking.", "truth_status": "Semi-True", "base_severity": "Medium", "category": "digital", "subjects_needed": 2},
-  {"text": "{subject}'s family cut them off financially months ago.", "truth_status": "Semi-True", "base_severity": "Medium", "category": "family", "subjects_needed": 1},
-
-  {"text": "{subject} is having an affair with {subject2}.", "truth_status": "False", "base_severity": "Severe", "category": "romantic", "subjects_needed": 2},
-  {"text": "{subject} is secretly a trust-fund kid pretending to be broke.", "truth_status": "False", "base_severity": "Medium", "category": "financial", "subjects_needed": 1},
-  {"text": "{subject} got kicked out of their last program for cheating.", "truth_status": "False", "base_severity": "High", "category": "academic", "subjects_needed": 1},
-  {"text": "{subject} has been tracking {subject2}'s location without them knowing.", "truth_status": "False", "base_severity": "Severe", "category": "digital", "subjects_needed": 2},
-  {"text": "{subject} is about to be disowned by their family.", "truth_status": "False", "base_severity": "High", "category": "family", "subjects_needed": 1},
-  {"text": "{subject} deliberately got {subject2} fired.", "truth_status": "False", "base_severity": "Severe", "category": "career", "subjects_needed": 2},
-  {"text": "{subject} has been telling people {subject2} can't be trusted with money.", "truth_status": "False", "base_severity": "Medium", "category": "financial", "subjects_needed": 2},
-  {"text": "{subject} only got where they are because of who they know, not what they did.", "truth_status": "False", "base_severity": "Low", "category": "career", "subjects_needed": 1},
-  {"text": "{subject} has been badmouthing {subject2} to everyone who'll listen.", "truth_status": "False", "base_severity": "Low", "category": "petty", "subjects_needed": 2}
+  {
+    "text": "{subject} and {subject2} have been secretly seeing each other for months.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "romantic",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} has a fake account they use to keep tabs on their ex.",
+    "truth_status": "True",
+    "base_severity": "Medium",
+    "category": "digital",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} is the reason {subject2} and their partner broke up.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "romantic",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} has been skimming from the shared expense fund.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "financial",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} is failing out of their program and covering it up.",
+    "truth_status": "Semi-True",
+    "base_severity": "Medium",
+    "category": "academic",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} is having an affair with {subject2}.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "romantic",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} is secretly a trust-fund kid pretending to be broke.",
+    "truth_status": "False",
+    "base_severity": "Medium",
+    "category": "financial",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} hooked up with the DJ after the mixer. Their ex found out when the DJ dedicated the last song to them.",
+    "truth_status": "True",
+    "category": "hookups",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} totaled a G-Wagon on Third Mainland Bridge at 3 a.m. By breakfast the police report said the family driver was behind the wheel.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "rich_kid",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject}'s father donated a new library wing the same month {subject} was facing expulsion. The plaque went up before the hearing was quietly cancelled.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "rich_kid",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} pays someone to sit in their 8 a.m. lectures and take notes. That person is on the class register under {subject}'s name.",
+    "truth_status": "False",
+    "base_severity": "Medium",
+    "category": "rich_kid",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} flew {subject2} to Dubai on the family jet for the weekend and billed the company for a \"site visit.\"",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "rich_kid",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} got caught with a fake ID at a club in Victoria Island and walked out ten minutes later after one phone call. The bouncer was fired that week.",
+    "truth_status": "Semi-True",
+    "base_severity": "Medium",
+    "category": "rich_kid",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject}'s yacht party ended with the marine police on board. The family lawyer had every guest sign an NDA before they reached the dock.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "rich_kid",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} got arrested on spring break in Miami. The family lawyer flew in overnight, and the mugshot was gone from the county website by Monday.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "rich_kid",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} trashed a hotel suite in Ikoyi so badly the bill came to ₦12 million. Their parents split it without asking a single question.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "rich_kid",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} is secretly broke. The family's accounts were frozen in an investigation, and every designer outfit is borrowed from a stylist.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "rich_kid",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} got kicked out of a Swiss boarding school for running a betting ring on the teachers' divorces.",
+    "truth_status": "False",
+    "base_severity": "Medium",
+    "category": "rich_kid",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} crashed {subject2}'s car drunk and talked {subject2} into telling the police they were the one driving.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "rich_kid",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} supplies half the campus parties out of a Banana Island penthouse. The trust fund is the only reason the numbers add up.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "drugs",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} were both caught with pills at the hall formal. Only {subject2} got suspended.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "drugs",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} failed the drug test for their scholarship, and someone swapped the sample before the lab sent it off.",
+    "truth_status": "False",
+    "base_severity": "High",
+    "category": "drugs",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} sells their ADHD prescription during exam week at triple the price.",
+    "truth_status": "True",
+    "base_severity": "Medium",
+    "category": "drugs",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} overdosed at a house party in Lekki. Nobody called an ambulance; a private doctor showed up with a security detail instead.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "drugs",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} keeps their stash in {subject2}'s room so it's never in their own.",
+    "truth_status": "False",
+    "base_severity": "High",
+    "category": "drugs",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} hooked up with {subject2}'s father at the alumni gala. {subject2}'s mother found the earring in the car.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "hookups",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} is sleeping with their project supervisor. Their grades went up the same week it started.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "hookups",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} made a sex tape, and someone is shopping it around for ₦5 million.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "hookups",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} has a sugar daddy who pays their rent. He's married to a senator's sister.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "hookups",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} slept with {subject2}'s partner the night before their engagement party, and all three of them still showed up.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "hookups",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} and {subject2} run an anonymous OnlyFans together. Half the rugby team is subscribed.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "hookups",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} has a second phone just for their side piece. The number is saved as \"Mum's driver.\"",
+    "truth_status": "Semi-True",
+    "base_severity": "Medium",
+    "category": "hookups",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} is in an arranged engagement with {subject2}'s ex. Both families have been planning it for years.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "romantic",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} keyed {subject2}'s Range Rover after the breakup, and the family insurance quietly paid for the respray.",
+    "truth_status": "False",
+    "base_severity": "Medium",
+    "category": "romantic",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} paid for {subject2}'s abortion on their parents' card and labelled it \"tutoring.\"",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} has a secret baby being raised by an aunt in London.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} is pregnant, and the father is either {subject2} or {subject2}'s older brother.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject}'s family flew them abroad for \"a semester in Geneva.\" They came back without the baby bump.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "pregnancy",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} has screenshots of {subject2}'s DMs and has been collecting monthly \"loans\" from them ever since.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "blackmail",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} is being blackmailed over a video from freshers' week and has already paid twice.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "blackmail",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} hired a private investigator to dig up dirt on {subject2} before the student union election.",
+    "truth_status": "False",
+    "base_severity": "High",
+    "category": "blackmail",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} paid an IT staffer to change three exam grades. The staffer just bought a new car in cash.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "blackmail",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} didn't write a word of their admission essay. A ghostwriter in Abuja charged the family ₦8 million.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "admissions",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} got in as a recruited athlete for a polo team they've never once played for.",
+    "truth_status": "Semi-True",
+    "base_severity": "Medium",
+    "category": "admissions",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject}'s real grades were so bad the family paid another school to reissue the transcript.",
+    "truth_status": "False",
+    "base_severity": "High",
+    "category": "admissions",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} pays a classmate to take their online exams, and the classmate just doubled the price.",
+    "truth_status": "Semi-True",
+    "base_severity": "Medium",
+    "category": "admissions",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} listened in on the board meeting through their father's laptop and made ₦40 million on the stock before the announcement.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "market_scandal",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} pumped a meme coin in the group chat and dumped it on their own friends.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "market_scandal",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} lost the password to the family crypto wallet and is hiding a ₦300 million hole from their parents.",
+    "truth_status": "False",
+    "base_severity": "High",
+    "category": "market_scandal",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject}'s \"investment club\" is a Ponzi scheme. The newest members are paying out the oldest ones.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "market_scandal",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject}'s family foundation raised ₦200 million at its charity gala. The orphanage it was for got a coat of paint.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "elite_coverup",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} got {subject2} dropped from the scholarship program so a family friend's kid could take the spot.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "elite_coverup",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject}'s uncle had the campus newspaper shut down after it started digging into the family's oil contracts.",
+    "truth_status": "False",
+    "base_severity": "High",
+    "category": "elite_coverup",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} paid a classmate's hospital bills in cash after a \"boating accident.\" The classmate transferred schools the next week.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "elite_coverup",
+    "subjects_needed": 1
+  },
+  {
+    "text": "A pledge died during {subject}'s fraternity initiation. The official story is a fall, and {subject}'s family paid for the funeral.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "death",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} left the beach house the night their friend drowned and never told the police they'd been there.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "death",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} was driving in the crash that killed a cyclist. The family driver went to prison for it.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "death",
+    "subjects_needed": 1
+  },
+  {
+    "text": "The head of {subject}'s family security vanished after threatening to talk. His car turned up burned out near Epe.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "murder",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} both inherit more if their stepfather's murder stays unsolved. One of them has changed their alibi twice.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "murder",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} paid someone to scare off a witness, and the witness turned up dead.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "murder",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject}'s \"gap semester\" was ninety days in a Swiss rehab clinic, paid for under a fake name.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "health",
+    "subjects_needed": 1
+  },
+  {
+    "text": "A fresher told campus security that {subject} assaulted her at the boat party. Within a week her family had a ₦30 million \"scholarship,\" a signed NDA, and a closed police file.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "sexual_assault",
+    "subjects_needed": 1
+  },
+  {
+    "text": "Two women have told the welfare office that {subject} wouldn't stop when they said no. Both complaints are logged as \"resolved informally.\"",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "sexual_assault",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} wiped the CCTV from the night a girl was carried out of the after-party unconscious. Security says the hard drive \"failed.\"",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "sexual_assault",
+    "subjects_needed": 1
+  },
+  {
+    "text": "On the night {subject2} was accused of assault after the formal, {subject} told the police the two of them were together until sunrise. {subject2}'s father paid {subject}'s rent for the rest of the year.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "sexual_assault",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} is an admin of a frat group chat that ranks girls who were \"too drunk to remember.\" The chat was renamed the morning the investigation opened.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "sexual_assault",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} got caught in the library's rare-books room after closing. The security guard's report says \"partially dressed\" twice.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "hookups",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} was seen leaving a Lekki penthouse at 6 a.m. in last night's outfit, shoes in hand. The penthouse belongs to someone who got engaged last month.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "hookups",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} has been sending {subject2} thirst traps every night at 2 a.m. for a month, and {subject2} has been replying with their own.",
+    "truth_status": "True",
+    "base_severity": "High",
+    "category": "hookups",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} had a threesome at the yacht party, and one of the other two was a lecturer.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "hookups",
+    "subjects_needed": 1
+  },
+  {
+    "text": "The neighbours filed a noise complaint about {subject} and {subject2} three nights in a row. Under \"nature of disturbance,\" the form says \"headboard.\"",
+    "truth_status": "True",
+    "base_severity": "Medium",
+    "category": "hookups",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} got caught with their partner's best friend in the back of a Range Rover outside the club. The windows were fogged, and the bouncer took a photo.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "hookups",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} has been selling explicit photos to a rich alumnus for ₦2 million a set, and he's started asking to meet in person.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "hookups",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject}'s ex still has a folder of {subject}'s nudes, and that ex is now dating {subject2}.",
+    "truth_status": "False",
+    "base_severity": "High",
+    "category": "hookups",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} and {subject2} hooked up after the winter formal. Next morning they turned up to brunch in each other's clothes, and {subject}'s partner was at the table.",
+    "truth_status": "Semi-True",
+    "base_severity": "High",
+    "category": "hookups",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} gave birth at a private hospital in Lekki over the long vacation. The baby is being raised at home as {subject}'s \"little sister.\"",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} has a two-year-old in Abuja. The child calls {subject}'s mother \"Mummy\" and has never been told otherwise.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject2} had {subject}'s baby in secret in Accra. {subject}'s father wires ₦1.5M a month to keep the family name off the birth certificate.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} missed all of second semester for \"a medical thing.\" Their roommate found a hospital wristband in the laundry: Maternity Ward, Bed 4.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} had a baby in first year and gave it up for adoption. They still visit the orphanage every Sunday and post it as \"volunteering.\"",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} is pregnant with twins, and {subject2} has already demanded a DNA test in the class group chat.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 2
+  },
+  {
+    "text": "The little \"cousin\" who stays with {subject} every holiday is actually {subject}'s son.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject2}'s parents offered {subject} ₦20M to end the pregnancy and disappear. {subject} took the money, kept the baby, and moved into a duplex in Ikoyi.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} went into labour during the departmental dinner and told everyone it was food poisoning. The baby was born in the back of {subject2}'s G-Wagon.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "pregnancy",
+    "subjects_needed": 2
+  },
+  {
+    "text": "When {subject2} told {subject} about the pregnancy, {subject} crushed abortion pills into {subject2}'s drink at a \"make-up dinner.\" {subject2} only found out at the hospital.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "reproductive_coercion",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} pinned {subject2} down and forced the abortion pills into {subject2}'s mouth, then told the hospital it was a miscarriage. The doctor on duty was a family friend.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "reproductive_coercion",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject}'s parents drove {subject} to a clinic in Ikeja \"for a check-up.\" The consent form for the abortion was already filled in. {subject} never signed it.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "reproductive_coercion",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} threatened to leak {subject2}'s nudes unless {subject2} \"took care of it.\" {subject2} had the abortion that weekend and dropped out the next month.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "reproductive_coercion",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} told {subject2} the pills were \"vitamins for stress.\" {subject2} took them for a week before the bleeding started.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "reproductive_coercion",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject}'s mother had the newborn taken from {subject2} at the private hospital and told {subject2} the baby didn't make it. The child is alive and growing up in {subject}'s family house.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "reproductive_coercion",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} bought ₦40M of a bank's shares two days before its merger was announced. {subject}'s uncle sits on that bank's board.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "market_scandal",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} runs a paid \"trading signals\" Telegram channel. Every stock it calls is one {subject}'s father's firm is about to buy.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "market_scandal",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject2}'s mother sits on the central bank's rate committee. The night before the rate decision, {subject} shorted the naira after a \"study session\" at {subject2}'s house.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "market_scandal",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} leaked an oil-block auction result to a London hedge fund in exchange for a Rolex and a summer internship.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "market_scandal",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} was initiated into a campus cult in first year. The scar on their back is not from \"a gym accident.\"",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "cult_violence",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} sent cult boys after the student who reported them for exam malpractice. He was beaten so badly he never came back to school.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "cult_violence",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} were both at the hostel clash where a boy was macheted. {subject}'s father's lawyer had them out of the police station before sunrise.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "cult_violence",
+    "subjects_needed": 2
+  },
+  {
+    "text": "{subject} pays area boys ₦200k a month for \"protection\" and uses them to settle scores off campus.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "cult_violence",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} keeps a gun in the glovebox of their Range Rover and pulled it on a bouncer outside a club in VI.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "cult_violence",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} pushed a boy into the pool at an Ikoyi house party as a joke. He couldn't swim. His family was told he slipped.",
+    "truth_status": "True",
+    "base_severity": "Severe",
+    "category": "death",
+    "subjects_needed": 1
+  },
+  {
+    "text": "A first-year died at {subject}'s birthday party after {subject} handed out pills \"to make the night more fun.\" The autopsy report was never released.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "death",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} fired a pistol into the air at a society wedding to show off. A guest was killed by the falling bullet, and nobody at the party will say who fired it.",
+    "truth_status": "False",
+    "base_severity": "Severe",
+    "category": "death",
+    "subjects_needed": 1
+  },
+  {
+    "text": "{subject} and {subject2} left a friend passed out in a locked car after a party. He never woke up. They both told the police they'd taken an Uber home.",
+    "truth_status": "Semi-True",
+    "base_severity": "Severe",
+    "category": "death",
+    "subjects_needed": 2
+  }
 ]

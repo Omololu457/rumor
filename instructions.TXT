@@ -1,0 +1,278 @@
+RUMOR
+Setup, hosting, and gameplay instructions
+=========================================
+
+1. What you need
+----------------
+- One host computer with the complete Rumor folder. You can use macOS,
+  Windows, Linux, or a Raspberry Pi running Ubuntu.
+- Python 3.10 or newer on the host. Python 3.11 or 3.12 is a good choice
+  for a fresh install with the versions pinned in requirements.txt.
+- An internet connection on the host for the initial dependency download.
+- At least two players. Players only need a browser and a connection to
+  the same local network as the host. A wired host on the same network works.
+- A writable project folder for the SQLite save and optional player photos.
+
+2. Install and start the server
+------------------------------
+Open a terminal in the folder that contains run.py and requirements.txt.
+On this Mac, the current project folder is:
+
+    cd "/Users/omololu/Desktop/project/rumor"
+
+Use the setup commands for your host operating system.
+
+macOS, Linux, or Raspberry Pi (Ubuntu)
+
+    python3 --version
+
+If this reports a version below 3.10, install a supported Python first.
+Use its executable (for example, python3.12) in the venv command.
+
+    python3 -m venv .rumor-venv
+    ./.rumor-venv/bin/python -m pip install -r requirements.txt
+    ./.rumor-venv/bin/python run.py
+
+If Ubuntu reports that venv or pip is missing, install the system packages:
+
+    sudo apt update
+    sudo apt install python3 python3-venv python3-pip
+
+Windows (PowerShell)
+
+    cd "C:\path\to\rumor"
+    py -3 --version
+
+Replace the example path with your project folder. If PowerShell cannot
+find py, use python if it points to a supported installation. Confirm the
+version is at least 3.10 before continuing.
+
+    py -3 -m venv .rumor-venv
+    .\.rumor-venv\Scripts\python.exe -m pip install -r requirements.txt
+    .\.rumor-venv\Scripts\python.exe run.py
+
+The dependency install is a one-time step for each environment. For later
+sessions, return to the project folder and repeat just the last command.
+Leave the terminal window open for the duration of the game.
+
+On this Mac, a project environment has already been prepared. From the
+project folder, use:
+
+    ./.rumor-venv/bin/python run.py --port 8001
+
+For PyCharm, select .rumor-venv/bin/python as the project interpreter if
+you want to use the same environment as the terminal. The local run
+configuration runs run.py with --port 8001.
+
+3. Open the game and join
+-------------------------
+1. On the host computer, open the /display address printed in the
+   terminal to show the join address and QR code. On port 8001, use
+   http://localhost:8001/display. You can cast this page to a TV.
+2. Have the person who should control the game join first. They can use
+   a browser at the printed port on the host computer or use a phone
+   and open the local network address printed in the terminal.
+3. Everyone else scans the QR code or enters the printed address. It will
+   look like http://192.168.1.42:8000. Use the address printed on your
+   server. On a phone, localhost refers to the phone itself.
+4. Choose Female or Male to filter the 30-character roster. Pick an
+   available character and select "Join the lobby." You can add a photo
+   in JPG, JPEG, PNG, WebP, or GIF format, up to 5 MB. The chosen name,
+   major, dorm, and optional photo are visible to the table.
+5. Once everyone has joined, the first player selects "Start the game"
+   from Host controls. The lobby requires at least two players and closes
+   to new players when the match begins.
+
+Every screen has a sun/moon button in the top bar for light or dark mode.
+It follows the phone's own setting until someone taps it.
+
+The /display page is the QR-code screen. The /game page is the player
+screen, where you play, see your objective, and use any host controls.
+
+To test with just one computer, use a regular browser window for one
+player and a private window or a second browser profile for the other.
+Two regular tabs in the same profile share one player session.
+
+4. Play a match
+---------------
+Goal
+  Finish with the highest Reputation after 5 rounds. Open "How to play" in
+  the player screen for the rules during a match. The private character
+  card shows your role, its ability, your roleplay motive, and any hidden
+  relationship. Everyone also receives a scored secret objective. Examples
+  include reaching an Influence target, debunking a rumor, beating another
+  player's Snake or Honesty score, or lowering another player's Reputation
+  below where it started.
+
+Before the match (host only)
+  The lobby has an "Include mature rumors" switch. Turn it off to leave
+  out rumors about sexual assault, forced abortion, cult and gang
+  violence, death (including accidental killings), murder, and rehab. Either way, the pool is rich-kid scandal gossip: drugs, affairs,
+  sugar daddies, pregnancy, secret births, hidden children, bought admissions, insider trading, blackmail, insider trading, and family
+  money covering it all up.
+
+Action phase (75 seconds by default)
+  Each player starts holding about two rumors that nobody else knows.
+  Choose one move each round.
+
+  Spread it    Pick a rumor you have heard and choose who to tell in the
+               "Pass to" menu. Spreading earns 2 Influence, and the person
+               you tell can now spread it too. You can't pass on a rumor
+               nobody told you.
+
+  Investigate  Pick any rumor you can see and select "Investigate." On a
+               success you privately learn whether it is true or partly
+               true. If it is false, it is exposed and leaves play, and
+               you earn 3 Influence and 3 Reputation. The chance starts at
+               35%, rises by 2 percentage points per Influence, and is
+               capped at 90%.
+
+  Rumor tiers  Green rumors are private to the people who have heard them.
+               At 3 listeners a rumor turns Yellow, goes public on
+               everyone's board, and costs each subject 1 Reputation. At 5
+               it turns Red and costs each subject 2 more.
+
+Role abilities
+  Investigator     Investigations are 15% more likely to succeed.
+  Rumor Source     Spreading earns 3 Influence instead of 2.
+  Saboteur         Tier changes you cause cost subjects 1 extra Reputation.
+  Secret Couple    The first Reputation loss from a rumor is ignored.
+  Opportunist      Exposing a false rumor earns 2 extra Reputation.
+  Social Climber   Snake points never cost you Reputation.
+
+Campus events
+  Every round has a random twist, shown in a banner at the top:
+    Owambe weekend      Spreading earns 2 extra Influence.
+    Exam week           Investigations are 20% more likely to work.
+    The blogs got it    Tier changes cost subjects 1 extra Reputation.
+    Fellowship week     Honesty points are worth double in the vote.
+    Snake season        Snake points cost double in the vote.
+    NEPA took light     The action phase is 25 seconds shorter.
+    The aunty network   One rumor is passed to someone new for free.
+
+Reactions
+  Tap the emoji bar at the bottom of the screen to send a reaction that
+  floats up on everyone's phone.
+
+Vote phase (45 seconds by default)
+  Hand out exactly 3 Snake points and 3 Honesty points among the other
+  players, with at most 3 points per player in each category. Each Snake
+  point costs the recipient 1 Reputation. Each Honesty point earns them 1.
+  A player who doesn't vote before the phase ends loses 1 Reputation.
+
+  Call the source: once per vote, you can guess who started a rumor that
+  has been passed on or gone public. Right: you gain 2 Reputation, they
+  lose 2, and the whole table is told. Wrong: you lose 1.
+
+  Votes tally when everyone submits or the timer runs out. The host can use
+  "Open voting early" or "Tally votes early" to move the phase along.
+
+End of the match
+  The game ends after the round 5 vote, or sooner if the host selects "End
+  the game". A completed secret objective earns 4 Reputation. The final
+  screen ranks players by Reputation, shows everyone's objective, and
+  hands out campus awards (Gist Lord, Snake of the Year, Saint of the
+  Hostel, Most Talked About, Campus Detective, Patient Zero), and
+  reveals the paper trail: who started each rumor, who passed it to whom,
+  whether it was true, and who exposed it.
+
+5. Stop, resume, or start over
+-----------------------------
+- Stop the server with Ctrl+C in its terminal.
+- Restart with the same launch command to resume a match that was in the
+  middle of a round. Keep the same browser profile and address to reclaim
+  your player seat. The browser's player cookie lasts 12 hours from
+  joining. Timed phases use wall-clock deadlines, so an expired phase
+  advances when the server comes back up.
+- Lobbies and finished games are not kept: restarting the server opens an
+  empty lobby, and their photos are deleted.
+- In the lobby, a player whose screen has been closed for 3 minutes loses
+  their seat (and photo). If the host leaves, the next player to have
+  joined becomes host.
+- After a match, the host can choose "Open a new lobby" and confirm. In
+  the lobby, "Clear the lobby" does the same. Either one clears the roster,
+  the match, and every uploaded photo. Everyone joins again, and the first
+  person to join becomes the new host.
+- To start completely fresh from the terminal, launch with --new
+  (for example: ./.rumor-venv/bin/python run.py --new). This deletes the
+  saved match and all uploaded photos before the server starts.
+- When the server starts, it deletes any photos that no current player uses.
+- The default save is rumor_game.db in the project folder. Optional
+  photos are stored in static/uploads/. To back up a match, stop the
+  server and copy the database and the uploads folder. Resetting the lobby
+  deletes the match and the uploaded photos.
+- To start with a separate save, set RUMOR_DB_PATH to a different filename
+  before launching. For example, on macOS or Linux:
+
+      RUMOR_DB_PATH=rumor-test.db ./.rumor-venv/bin/python run.py
+
+  In Windows PowerShell:
+
+      $env:RUMOR_DB_PATH = "rumor-test.db"
+      .\.rumor-venv\Scripts\python.exe run.py
+
+  The test save is used whenever you launch with that variable set. On
+  Windows, clear it with Remove-Item Env:RUMOR_DB_PATH before returning to
+  your default save.
+
+6. Troubleshooting
+------------------
+"No module named fastapi", "No module named uvicorn", or a similar error
+  Install requirements.txt with the same virtual-environment Python used
+  to run the server. Confirm you are in the folder containing run.py.
+
+Port 8000 is in use, or localhost opens another app
+  Close the other app if you control it and are done using it. You can
+  also start Rumor on port 8001.
+
+    macOS/Linux
+      ./.rumor-venv/bin/python run.py --port 8001
+
+    Windows PowerShell
+      .\.rumor-venv\Scripts\python.exe run.py --port 8001
+
+  Open http://localhost:8001/display to get the join address and QR code
+  for port 8001.
+
+The host computer works but phones cannot join
+  Check that the phones and host are on the same local network. Avoid guest
+  Wi-Fi networks that isolate devices. Use http:// and the host's private IP
+  address with the port. If the printed address is 127.0.0.1 or belongs to
+  a VPN, use the IP address of the host's Wi-Fi or Ethernet connection.
+  If needed, allow inbound access to Python on your local network in the
+  host firewall. Keep the host computer awake and the terminal open.
+
+The host controls are missing
+  Open the player screen in the original browser profile and at the same
+  address used by the first player. The QR screen has no player controls.
+  The Start button becomes available when two players have joined.
+
+A phone says "Connection lost" or a player action fails
+  Wait for the connection to return, then reload if needed. Use the same
+  browser and address as before. A switch between localhost and a LAN IP,
+  or between browser profiles, uses a different browser session. Check the
+  current phase and whether you have already acted or voted.
+
+7. Where to change the game
+---------------------------
+  run.py                   Starts the local server.
+  requirements.txt         Lists the Python packages needed on the host.
+  server.py                Hosts the web pages, QR code, and live updates.
+  game_state.py            Manages rounds, host controls, and the timers.
+  scoring.py               Sets points and investigation odds.
+  events.py                Contains the campus events and their numbers.
+  rumors.py                Assigns rumors and sets tier thresholds.
+  rumor_pool.json          Contains the rumor templates.
+  objectives.py            Assigns and checks secret objectives.
+  objective_pool.json      Contains the secret objective templates.
+  personas.json            Contains the roster and private roleplay cards.
+  db.py                    Saves and loads the game.
+  net.py                   Finds the local address for the QR code.
+  templates/               Contains the join, player, and QR screens.
+  static/js/app.js         Updates the player screen and sends actions.
+  static/css/style.css     Controls the visual design.
+
+Start a new lobby and match after editing rumor or objective templates so
+the game deals fresh content. For new default phase durations, restart the
+server after editing game_state.py and reset the lobby so the new settings
+are used.

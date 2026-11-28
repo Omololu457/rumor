@@ -12,8 +12,6 @@ WiFi network.
 ## Setup
 
 ```bash
-git clone <your-repo-url>
-cd rumor-game
 pip install -r requirements.txt
 ```
 
@@ -22,6 +20,10 @@ pip install -r requirements.txt
 ```bash
 python run.py
 ```
+
+To throw away the saved match and every uploaded photo, start with
+`python run.py --new`. If port 8000 is occupied, use `python run.py --port 8001`. The startup
+addresses and QR code use the chosen port.
 
 This prints something like:
 
@@ -32,34 +34,52 @@ Everyone ELSE, open:      http://192.168.1.42:8000
 
 - Open `/display` on the host computer (or cast it to a TV) — it shows a QR
   code and the address so everyone else can join from their phone.
-- Everyone else opens that address on their phone and creates a character.
+- Everyone else opens that address, filters the roster by Female or Male,
+  and claims an available character. A photo is optional. After picking
+  one, drag and zoom (slider, pinch, or scroll) to frame it. Tap any
+  player's photo in the game to see it larger.
 - The **first person to join is automatically the Host** and gets extra
   controls (start the game, end a round early, end the game, reset the
   lobby) right on their own phone screen.
+- The host's "Clear the lobby" and "Open a new lobby" buttons reset
+  everything, including uploaded photos.
 - Game data is saved to `rumor_game.db` (SQLite) as it goes, so if the
   server restarts mid-game, restarting `python run.py` picks back up where
-  it left off.
+  it left off. Only a match in progress is kept: a restart throws away an
+  old lobby or finished game, and its photos.
+- Lobby seats whose screen has been closed for 3 minutes are released, so
+  test players don't linger. If the host leaves, the next player becomes host.
+- Every round has a random **campus event** (Owambe weekend, Exam week,
+  Snake season, NEPA took light, the aunty network…) that bends the rules
+  for that round. Edit them in `events.py`.
+- **Call the source**: once per vote, guess who started a rumor. Right is
+  +2 for you and −2 for them, announced to everyone; wrong is −1.
+- Live **emoji reactions** float up on every screen, and the game ends with
+  **campus awards** like Snake of the Year and Patient Zero.
+- Light and dark mode: follows the phone's setting, with a sun/moon toggle
+  in the top bar. "Breaking gist" alerts pop up (and buzz the phone) when a
+  rumor goes public, goes Red, or is exposed.
 
 ## Project layout
 
 ```
-rumor-game/
+rumor/
 ├── run.py                  entry point — run this
 ├── requirements.txt
-├── app/
-│   ├── server.py            FastAPI routes + WebSocket
-│   ├── game_state.py         core game engine: phases, actions, voting
-│   ├── scoring.py             tunable numbers (influence gains, odds, etc.)
-│   ├── rumors.py               rumor pool + severity escalation
-│   ├── objectives.py            secret objective assignment + checking
-│   ├── db.py                     SQLite persistence
-│   ├── net.py                     local IP lookup for the QR code
-│   └── data/
-│       ├── rumor_pool.json        the rumor templates
-│       └── objective_pool.json    the secret objective templates
+├── server.py               FastAPI routes and WebSocket
+├── game_state.py           phases, actions, and voting
+├── scoring.py              scoring and investigation odds
+├── rumors.py               rumor assignment and tiers
+├── objectives.py           secret objective assignment and checks
+├── db.py                   SQLite persistence
+├── net.py                  LAN address for the QR code
+├── rumor_pool.json          rumor templates
+├── objective_pool.json      secret objective templates
+├── personas.json            roster and private character cards
+├── personas.py              public and private character views
 ├── static/
 │   ├── css/style.css        the whole visual design
-│   ├── js/app.js             all client-side logic (single page app)
+│   ├── js/                    character picker and player screen
 │   └── uploads/               player photos land here
 └── templates/
     ├── join.html             character creation
@@ -67,23 +87,25 @@ rumor-game/
     └── game.html               the main phone screen (all phases)
 ```
 
+## How to play
+
+1. Claim one of 30 characters. Your private card shows your role, its ability, a roleplay motive and any hidden relationship. The host can switch mature rumors (assault, forced abortion, cult violence, death, murder, relapse) off in the lobby and starts once at least two people have joined. Everyone gets a scored secret objective.
+2. A match lasts 5 rounds. Each player starts holding about two rumors nobody else knows. In the 75-second action phase you can **spread** a rumor you've heard to someone who hasn't heard it yet (+2 Influence), or **investigate** any rumor you can see. A successful investigation privately tells you whether the rumor is true. A false rumor gets exposed and earns you 3 Reputation. Investigation odds improve with Influence.
+3. Rumors start Green and private. At three listeners a rumor turns Yellow, goes public, and costs each subject 1 Reputation. At five it turns Red and costs them 2 more.
+4. In the 45-second vote you must hand out exactly 3 Snake points (−1 Reputation each) and 3 Honesty points (+1 each) to other players. Not voting costs 1 Reputation.
+5. Each role has one passive ability: Investigator +15% investigation odds; Rumor Source +1 Influence per spread; Saboteur's tier changes cost subjects 1 more; Secret Couple ignores the first rumor hit; Opportunist +2 per debunk; Social Climber takes no Reputation loss from Snake points.
+6. After round 5, or when the host ends early, completed objectives add 4 Reputation. The final screen reveals the paper trail: who started each rumor, who passed it along, and whether it was true.
+
 ## Tuning the game
 
-- **Rumors:** add or edit entries in `app/data/rumor_pool.json`. Each needs
-  a `text` (use `{subject}` / `{subject2}`), `truth_status`
-  (`"True"` / `"Semi-True"` / `"False"`), `base_severity`, `category`, and
-  `subjects_needed` (1 or 2).
-- **Secret objectives:** edit `app/data/objective_pool.json`.
-- **Scoring/odds:** every tunable number (influence gains, investigation
-  odds, vote point caps, timers) lives in `app/scoring.py` and
-  `app/game_state.py`'s `DEFAULT_ACTION_SECONDS` / `DEFAULT_VOTE_SECONDS`.
+The rumor pool is rich-kid scandal gossip: crashed cars pinned on the
+driver, drugs, affairs, sugar daddies, bought admissions, blackmail, insider
+trading, and family money making problems disappear until they don't. Each
+match pulls at least one rumor from each featured category in `rumors.py`.
+The host's mature switch removes sexual assault, forced abortion, cult violence, death, murder, and rehab rumors.
 
-## Notes on what's included vs. left for later
-
-This is a working end-to-end build: joining, the host role, the
-action/vote/reset loop with live timers pushed over WebSocket, rumor
-spreading/investigating with severity escalation, two-category voting,
-secret objectives, and the final reveal screen are all implemented and
-tested. Not yet built (per the design doc, this was flagged as a future
-feature): selecting from a bank of pre-written personas instead of a fully
-custom character.
+- Edit `rumor_pool.json` to change the rumor pool. Templates use `{subject}` and optionally `{subject2}`, a `truth_status` of `"True"`, `"Semi-True"`, or `"False"`, a `category`, and `subjects_needed` of 1 or 2.
+- Character faces live in `static/personas/<character-id>.jpg` (square, 400px). They are AI-generated portraits of people who don't exist. To swap one, replace the file with the same name. A player's uploaded photo replaces the face while they hold that character.
+- Edit `objective_pool.json` to change the private objective pool.
+- Edit `personas.json` to update the character roster and private roleplay cards. Rumors use the names of players' selected characters.
+- Adjust scoring, vote budget, and investigation odds in `scoring.py`; tier thresholds and the mature-category list in `rumors.py`; role abilities in `personas.py`; and phase durations and round count in `game_state.py`.

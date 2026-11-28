@@ -2,7 +2,7 @@ import json
 import os
 import random
 
-DATA_PATH = os.path.join(os.path.dirname(__file__), "data", "objective_pool.json")
+DATA_PATH = os.path.join(os.path.dirname(__file__), "objective_pool.json")
 
 
 def load_objective_templates():
