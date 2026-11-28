@@ -22,7 +22,14 @@ python run.py
 ```
 
 To throw away the saved match and every uploaded photo, start with
-`python run.py --new`. If port 8000 is occupied, use `python run.py --port 8001`. The startup
+`python run.py --new`. If port 8000 is occupied, use `python run.py --port 8001`.
+
+**Playing somewhere with locked-down WiFi (church, school, office)?** Start with
+`python run.py --online`. It opens a free Cloudflare link (install once with
+`brew install cloudflared`) and puts that `https://….trycloudflare.com` address
+in the QR code, so phones can join from any WiFi or their own mobile data. The
+host computer needs internet, and the link changes every time you start. Anyone
+with the link can join, so only share it in the room. The startup
 addresses and QR code use the chosen port.
 
 This prints something like:
@@ -56,6 +63,11 @@ Everyone ELSE, open:      http://192.168.1.42:8000
   +2 for you and −2 for them, announced to everyone; wrong is −1.
 - Live **emoji reactions** float up on every screen, and the game ends with
   **campus awards** like Snake of the Year and Patient Zero.
+- **Big screen** (`/display`): put it on a TV or projector. It shows the
+  QR and roster in the lobby, then a live board with the clock, public
+  rumors, standings and a news ticker, and a drumroll reveal at the end.
+  Tap "Sound off" once for synthesized suspense sound (heartbeat countdown,
+  stings, drumroll). It only receives public information.
 - Light and dark mode: follows the phone's setting, with a sun/moon toggle
   in the top bar. "Breaking gist" alerts pop up (and buzz the phone) when a
   rumor goes public, goes Red, or is exposed.
@@ -109,3 +121,14 @@ The host's mature switch removes sexual assault, forced abortion, cult violence,
 - Edit `objective_pool.json` to change the private objective pool.
 - Edit `personas.json` to update the character roster and private roleplay cards. Rumors use the names of players' selected characters.
 - Adjust scoring, vote budget, and investigation odds in `scoring.py`; tier thresholds and the mature-category list in `rumors.py`; role abilities in `personas.py`; and phase durations and round count in `game_state.py`.
+
+### Card animations
+
+Rumors, results and awards are drawn as thick cardboard cards. New rumors are
+dealt face-down and flip over, a rumor that escalates to Yellow or Red flips
+again, spreading a rumor flicks a card across the screen to the person you told,
+investigating holds the card up and turns it, ballots fly off sealed, and the
+final standings are dealt from last place up. Cards tilt toward your finger or
+mouse. All of it is plain CSS 3D (`static/js/cards3d.js`) and switches off for
+anyone whose phone is set to reduce motion.
+

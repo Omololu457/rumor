@@ -1642,3 +1642,286 @@ body:not(.phase-lobby) .shell { padding-bottom: 96px; }
 @keyframes tut-pop { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 75% { opacity: 1; transform: translate(-50%, -90%); } 100% { opacity: 0; transform: translate(-50%, -120%); } }
 @keyframes tut-search { 0% { opacity: 0; transform: translate(-130%, -40%); } 15% { opacity: 1; } 40% { transform: translate(10%, -70%); } 65% { transform: translate(-90%, -20%); } 85% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); } }
 @keyframes tut-grow { from { width: 0; } }
+
+/* ---------- Big screen (TV / projector) ---------- */
+
+html.tv-html { font-size: clamp(16px, 1.05vw, 28px); }
+body.tv { font-size: 1rem; }
+.tv-shell { width: min(1760px, calc(100% - 4vw)); padding-bottom: 6rem; }
+.sound-toggle {
+  min-height: 42px;
+  padding: .45rem 1rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .9rem;
+}
+.sound-toggle.on { border-color: var(--palm); background: var(--palm-soft); color: var(--palm-deep); }
+
+/* Lobby roster */
+.tv-roster { margin-top: 1.4rem; }
+.tv-faces { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 1rem; }
+.tv-faces li { display: grid; justify-items: center; gap: .35rem; text-align: center; }
+.tv-faces .avatar.large { width: 5.2rem; height: 5.2rem; border-radius: 1.4rem; font-size: 1.4rem; }
+.tv-faces strong { font: 700 1.05rem/1.1 var(--display); }
+.tv-faces .pill { font-size: .7rem; }
+.tv-faces li.arrived { animation: tut-drop .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+
+/* Round header with a giant clock */
+.tv-head { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 2.2rem 2.6rem 2.6rem; }
+.tv-head h1 { font-size: clamp(3rem, 6vw, 6.5rem); }
+.tv-head .campus-event { font-size: 1.05rem; max-width: 52ch; }
+.tv-clock {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
+  min-width: 13rem;
+  padding: 1.2rem 1.6rem;
+  border-radius: 1.6rem;
+  background: #ffffff12;
+  border: 1px solid #ffffff26;
+  color: var(--cream);
+}
+#tv-timer { font: 800 clamp(3.4rem, 7vw, 7rem)/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.tv-clock progress { width: 100%; height: .5rem; }
+.tv-status { color: #c9cde8; font-weight: 700; font-size: .95rem; }
+.tv-clock.urgent #tv-timer { color: #ff9a72; }
+.tv-clock.final #tv-timer { animation: pulse .5s ease-in-out infinite; }
+.tv-clock.urgent { border-color: #ff9a7266; box-shadow: 0 0 0 4px #e0643a33; }
+
+.tv-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(19rem, 26rem); gap: 1.6rem; margin-top: 1.6rem; align-items: start; }
+.tv-rumor-list { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .9rem; }
+.tv-rumor {
+  position: relative;
+  padding: 1.2rem 1.4rem 1.3rem 1.8rem;
+  border-radius: 1.2rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  animation: rise .5s ease;
+}
+.tv-rumor::before { content: ""; position: absolute; inset: 0 auto 0 0; width: .45rem; background: var(--gold); }
+.tv-rumor.tier-red::before { background: var(--clay); }
+.tv-rumor.tier-red { border-color: var(--clay-line); }
+.tv-rumor p { margin-top: .5rem; font: 600 clamp(1.15rem, 1.6vw, 1.7rem)/1.35 var(--sans); }
+.tv-empty { display: grid; justify-items: center; gap: .3rem; margin-top: .8rem; padding: 3rem 1rem; border: 2px dashed var(--line-strong); border-radius: 1.4rem; text-align: center; }
+.tv-empty span { font-size: 3.4rem; }
+.tv-empty p:first-of-type { font: 800 1.5rem/1.2 var(--display); }
+
+.tv-standings { list-style: none; margin: .8rem 0 0; padding: 0; }
+.tv-standings li { display: grid; grid-template-columns: 1.6rem auto 1fr auto auto; align-items: center; gap: .7rem; padding: .6rem 0; }
+.tv-standings li + li { border-top: 1px solid var(--line); }
+.tv-standings strong { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-rank { color: var(--muted); font: 800 1rem/1 var(--display); text-align: center; }
+.tv-check { width: 1.7rem; height: 1.7rem; display: grid; place-items: center; border-radius: 50%; background: var(--surface-raised); color: var(--muted); font-weight: 800; font-size: .85rem; }
+.tv-standings li.locked .tv-check { background: var(--palm); color: #fff; }
+.tv-rep { min-width: 3rem; padding: .25rem .6rem; border-radius: 999px; background: var(--surface-raised); font: 800 1.05rem/1.2 var(--display); text-align: center; }
+.tv-rep.up { background: var(--palm-soft); color: var(--palm-deep); }
+.tv-rep.down { background: var(--clay-soft); color: var(--clay-deep); }
+
+/* Game over */
+.tv-over-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.6rem; margin-top: 1.6rem; align-items: start; }
+.tv-over-grid .awards { margin-top: 0; }
+.tv .result-row .person { display: flex; align-items: center; gap: .8rem; }
+.tv-trail { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: .8rem; }
+
+/* Bigger overlays for a room */
+.tv-stage { width: min(46rem, calc(100% - 4rem)); top: 1.4rem; }
+.tv .gist { padding: 1.3rem 1.6rem 1.5rem; }
+.tv .gist strong { font-size: 2.1rem; }
+.tv .gist p:last-child { font-size: 1.25rem; }
+.tv .gist-kicker { font-size: .9rem; }
+.tv-splash strong { font-size: clamp(3.5rem, 9vw, 8rem); }
+.tv-splash p { font-size: 1.2rem; }
+.tv-splash span { font-size: 1.5rem; max-width: 40ch; }
+.tv-float span { font-size: 4.5rem; }
+.tv-float small { font-size: 1rem; }
+
+/* News ticker along the bottom */
+.tv-ticker {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  display: flex;
+  align-items: stretch;
+  height: 3.2rem;
+  background: var(--indigo-deep);
+  color: var(--cream);
+  border-top: 5px solid transparent;
+  border-image: var(--aso-oke) 1;
+  font-size: 1.05rem;
+}
+.tv-ticker-label { display: grid; place-items: center; padding: 0 1.4rem; background: var(--clay); font: 800 .95rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.tv-ticker-track { flex: 1; overflow: hidden; display: flex; align-items: center; }
+.tv-ticker-run { display: flex; gap: 3rem; padding-left: 2rem; white-space: nowrap; animation: ticker 45s linear infinite; }
+.tv-ticker-run span { display: inline-flex; align-items: center; gap: .7rem; }
+.tv-ticker-run b { padding: .15rem .55rem; border-radius: 6px; background: var(--gold); color: #1b1510; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+.tv-ticker-run b.feed-red { background: var(--clay); color: #fff; }
+.tv-ticker-run b.feed-debunked { background: var(--palm); color: #fff; }
+.tv-ticker-run b.feed-sourced { background: #c8cdf7; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+@media (max-width: 900px) {
+  .tv-grid, .tv-over-grid { grid-template-columns: 1fr; }
+  .tv-head { flex-direction: column; align-items: stretch; padding: 1.6rem; }
+}
+.tv-faces { align-items: start; }
+
+/* ---------- Cardboard cards in 3D ---------- */
+/* Every card is a slab of card stock: a fine paper grain on the face and a
+   stacked edge underneath so it reads as thick, plus tilt, flips and flights
+   driven by static/js/cards3d.js. */
+
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .14 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --kraft: #c79a5f;
+  --kraft-deep: #a87a42;
+  --edge-hi: #e6d3b3;
+  --edge: #d2b98f;
+  --edge-lo: #b89767;
+  --sheen: #ffffff40;
+  --stack: 0 1px 0 var(--edge-hi), 0 2px 0 var(--edge), 0 3px 0 var(--edge), 0 4px 0 var(--edge-lo);
+  --stack-pressed: 0 1px 0 var(--edge), 0 2px 0 var(--edge-lo);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --kraft: #8a6438;
+    --kraft-deep: #6e4c27;
+    --edge-hi: #2c3460;
+    --edge: #222849;
+    --edge-lo: #0c0f22;
+    --sheen: #ffffff1c;
+  }
+}
+:root[data-theme="dark"] {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --kraft: #8a6438;
+  --kraft-deep: #6e4c27;
+  --edge-hi: #2c3460;
+  --edge: #222849;
+  --edge-lo: #0c0f22;
+  --sheen: #ffffff1c;
+}
+
+.rumor, .tv-rumor, .identity, .reveal-list li, .result-row, .award-list li, .player-row, .tv-faces li {
+  position: relative;
+  transition: transform .45s cubic-bezier(.2, 1.4, .4, 1), box-shadow .2s ease, border-color .15s ease;
+  will-change: transform;
+}
+.rumor, .tv-rumor, .reveal-list li, .award-list li, .identity { background-image: var(--grain); }
+.rumor, .tv-rumor, .reveal-list li, .award-list li { box-shadow: var(--stack), var(--shadow); }
+.rumor[open] { box-shadow: var(--stack), var(--shadow-lift); }
+.result-row:not(.first) { box-shadow: var(--stack); }
+.tv-rumor { animation: none; box-shadow: 0 2px 0 var(--edge-hi), 0 4px 0 var(--edge), 0 6px 0 var(--edge), 0 8px 0 var(--edge-lo), var(--shadow-lift); margin-bottom: 6px; }
+.rumor-list, .reveal-list, .award-list { perspective: 1200px; }
+
+/* Lean toward the pointer, with a glint of light where it is */
+.c3d-tilting { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(6px); transition-duration: .08s; }
+.c3d-tilting:not(.about-you):not(.first) {
+  background-image: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), var(--sheen), transparent 60%), var(--grain);
+}
+.c3d-pressed { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(.985); }
+.rumor.c3d-pressed, .tv-rumor.c3d-pressed, .reveal-list li.c3d-pressed { box-shadow: var(--stack-pressed), var(--shadow); }
+
+/* The back of a card: corrugated kraft board with a stamped mark */
+.c3d-back {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    var(--aso-oke) bottom / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, #0000 0 5px, #0000001a 5px 6px, #ffffff14 6px 8px),
+    var(--grain),
+    linear-gradient(160deg, var(--kraft), var(--kraft-deep));
+  box-shadow: inset 0 0 0 4px #00000014, inset 0 0 0 7px #ffffff22;
+}
+.c3d-back-mark {
+  padding: .15em .7em .25em;
+  border: 2px solid #3b2a12a8;
+  border-radius: 999px;
+  color: #3b2a12c4;
+  font: 800 1.15rem/1 var(--display);
+  letter-spacing: .02em;
+  transform: rotate(-6deg);
+  mix-blend-mode: multiply;
+}
+
+/* A rumor card in flight to the person you told */
+.c3d-flyer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.c3d-flyer > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.c3d-flyer-face {
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--grain), var(--paper);
+  border-left: 6px solid var(--palm);
+  box-shadow: 0 1px 0 var(--edge), 0 3px 0 var(--edge-lo), 0 18px 30px -12px #000a;
+}
+.c3d-flyer.yellow .c3d-flyer-face { border-left-color: var(--gold); }
+.c3d-flyer.red .c3d-flyer-face { border-left-color: var(--clay); }
+.c3d-flyer-face b { font: 800 1.25rem/1.1 var(--display); }
+.c3d-flyer-face small { color: var(--muted); font-size: .9rem; }
+.c3d-flyer-back {
+  display: grid;
+  place-items: center;
+  transform: rotateY(180deg);
+  background:
+    repeating-linear-gradient(90deg, #0000 0 5px, #0000001a 5px 6px, #ffffff14 6px 8px),
+    var(--grain),
+    linear-gradient(160deg, var(--kraft), var(--kraft-deep));
+}
+.c3d-flyer-back .c3d-back-mark { font-size: .85rem; }
+
+/* Breaking gist drops down like a card flipped onto the table */
+.gist { transform-origin: 50% 0; background-image: var(--grain); }
+@keyframes gist-in {
+  0% { opacity: 0; transform: perspective(700px) rotateX(-100deg) translateY(-10px); }
+  60% { opacity: 1; transform: perspective(700px) rotateX(14deg); }
+  80% { transform: perspective(700px) rotateX(-5deg); }
+  100% { transform: perspective(700px) rotateX(0); }
+}
+@keyframes gist-out { to { opacity: 0; transform: perspective(700px) rotateX(-90deg); } }
+
+/* Phase splash words swing up into place */
+@keyframes splash-word {
+  0% { transform: perspective(600px) rotateX(80deg) scale(.86); opacity: 0; }
+  25% { transform: perspective(600px) rotateX(-8deg) scale(1); opacity: 1; }
+  35% { transform: perspective(600px) rotateX(0) scale(1); }
+  100% { transform: perspective(600px) rotateX(0) scale(1.04); }
+}
+
+/* Opening a card unfolds its back panel like a hinged flap */
+.private-card[open] > :not(summary), .rumor[open] .rumor-controls, .host-panel[open] > :not(summary) {
+  transform-origin: 50% 0;
+  animation: unfold .42s cubic-bezier(.2, 1.2, .4, 1);
+}
+@keyframes unfold { from { opacity: 0; transform: perspective(600px) rotateX(-75deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .c3d-back, .c3d-flyer { display: none; }
+  .c3d-tilting, .c3d-pressed { transform: none; }
+}

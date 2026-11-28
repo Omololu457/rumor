@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 from PIL import Image
 
 from game_state import game
-from net import DEFAULT_PORT, get_local_ip
+from net import DEFAULT_PORT, get_local_ip, public_url
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_DIR = os.path.join(BASE_DIR, "static", "uploads")
@@ -37,6 +37,7 @@ PHOTO_FORMATS = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"
 class ConnectionManager:
     def __init__(self):
         self.active: dict[WebSocket, str] = {}
+        self.screens: set[WebSocket] = set()   # shared TV / projector screens
         self.broadcast_lock = asyncio.Lock()
 
     async def connect(self, pid: str, ws: WebSocket):
@@ -45,6 +46,7 @@ class ConnectionManager:
 
     def disconnect(self, ws: WebSocket):
         self.active.pop(ws, None)
+        self.screens.discard(ws)
 
     async def broadcast(self):
         async with self.broadcast_lock:
@@ -57,10 +59,17 @@ class ConnectionManager:
                         await ws.close(code=4001)
                 except (WebSocketDisconnect, OSError, RuntimeError):
                     self.disconnect(ws)
+            if self.screens:
+                view = game.screen_view()
+                for ws in list(self.screens):
+                    try:
+                        await ws.send_json(view)
+                    except (WebSocketDisconnect, OSError, RuntimeError):
+                        self.disconnect(ws)
 
     async def send_all(self, payload):
         async with self.broadcast_lock:
-            for ws in list(self.active):
+            for ws in [*self.active, *self.screens]:
                 try:
                     await ws.send_json(payload)
                 except (WebSocketDisconnect, OSError, RuntimeError):
@@ -227,11 +236,14 @@ async def display_page(request: Request):
     so everyone else can join."""
     return templates.TemplateResponse(
         "display.html",
-        {"request": request, "url": join_url(request)},
+        {"request": request, "url": join_url(request), "online": bool(public_url())},
     )
 
 
 def join_url(request: Request):
+    online = public_url()
+    if online:
+        return online
     address = request.scope.get("server")
     port = address[1] if address and address[1] else DEFAULT_PORT
     return f"http://{get_local_ip()}:{port}"
@@ -285,6 +297,22 @@ def handle_game_message(pid, message):
             clear_uploads()
         return ok, error
     return False, "Unknown game command."
+
+
+@app.websocket("/ws/screen")
+async def screen_socket(ws: WebSocket):
+    """Read-only feed for the shared TV screen. Sends nothing private."""
+    await ws.accept()
+    manager.screens.add(ws)
+    try:
+        async with manager.broadcast_lock:
+            await ws.send_json(game.screen_view())
+        while True:
+            await ws.receive_text()  # the screen never sends commands; this just notices it leaving
+    except WebSocketDisconnect:
+        pass
+    finally:
+        manager.disconnect(ws)
 
 
 @app.websocket("/ws")

@@ -567,26 +567,84 @@ class Game:
 
     # ---------- Views ----------
 
+    def _player_view(self, pid_, viewer_pid=None):
+        p = self.state["players"][pid_]
+        return {
+            "id": p["public_id"],
+            "name": p["name"],
+            "descriptor": p["descriptor"],
+            "photo": f'/static/uploads/{p["photo"]}' if p.get("photo") else portrait_url(PERSONAS.get(p.get("persona_id"))),
+            "reputation": p["reputation"],
+            "influence": p["influence"],
+            "snake_score": p["snake_score"],
+            "honesty_score": p["honesty_score"],
+            "is_host": pid_ == self.state["host_id"],
+            "is_you": pid_ == viewer_pid,
+        }
+
+    def _final_results_view(self):
+        players = self.state["players"]
+        if self.state["final_results"] is None:
+            return None
+        return [{**result, "player_id": players[result["player_id"]]["public_id"]}
+                for result in self.state["final_results"]]
+
+    def _time_remaining(self):
+        if not self.state["phase_end_time"]:
+            return None
+        return max(0, ceil(self.state["phase_end_time"] - time.time()))
+
+    def _phase_duration(self):
+        if self.state["phase"] == "action":
+            return self.state.get("action_seconds_this_round") or self.state["settings"]["action_seconds"]
+        return self.state["settings"].get(f'{self.state["phase"]}_seconds')
+
+    def screen_view(self):
+        """What the shared TV screen sees: only what the whole table already
+        knows. No private rumors, objectives, roles or intel."""
+        players = self.state["players"]
+        phase = self.state["phase"]
+        locked = {pid for pid, p in players.items() if p.get("acted_this_round")} if phase == "action" \
+            else set(self.state["ballots"]) if phase == "vote" else set()
+        public = [
+            {
+                "id": rid,
+                "text": render_rumor_text(r, players),
+                "tier": rumor_tier(r["popularity"]),
+                "popularity": r["popularity"],
+                "category": r["category"],
+            }
+            for rid, r in self.state["rumors"].items()
+            if r["active"] and rumor_tier(r["popularity"]) != "Green"
+        ]
+        public.sort(key=lambda r: -r["popularity"])
+        whispers = sum(1 for r in self.state["rumors"].values()
+                       if r["active"] and rumor_tier(r["popularity"]) == "Green")
+        return {
+            "screen": True,
+            "phase": phase,
+            "round_number": self.state["round_number"],
+            "total_rounds": self.state["settings"]["total_rounds"],
+            "time_remaining": self._time_remaining(),
+            "phase_duration": self._phase_duration(),
+            "round_event": campus.describe(self.state.get("round_event")) if phase in ("action", "vote") else None,
+            "players": [{**self._player_view(pid), "locked_in": pid in locked} for pid in players],
+            "public_rumors": public,
+            "whispers": whispers,
+            "ballots_cast": len(self.state["ballots"]),
+            "rumor_feed": self.state.get("rumor_feed", []),
+            "final_results": self._final_results_view(),
+            "awards": self.state.get("awards") if phase == "gameover" else None,
+            "rumor_reveal": self.state.get("rumor_reveal") if phase == "gameover" else None,
+        }
+
     def public_view_for(self, viewer_pid):
         """A personalized snapshot: everyone's public stats, but only the
         viewer's own secret objective and action-locked status."""
         players = self.state["players"]
         rumors = self.state["rumors"]
 
-        player_views = []
-        for pid_, p in players.items():
-            player_views.append({
-                "id": p["public_id"],
-                "name": p["name"],
-                "descriptor": p["descriptor"],
-                "photo": f'/static/uploads/{p["photo"]}' if p.get("photo") else portrait_url(PERSONAS.get(p.get("persona_id"))),
-                "reputation": p["reputation"],
-                "influence": p["influence"],
-                "snake_score": p["snake_score"],
-                "honesty_score": p["honesty_score"],
-                "is_host": pid_ == self.state["host_id"],
-                "is_you": pid_ == viewer_pid,
-            })
+        player_views = [self._player_view(pid_, viewer_pid) for pid_ in players]
 
         rumor_views = []
         me = players.get(viewer_pid)
@@ -617,9 +675,7 @@ class Game:
         if me and me.get("objective"):
             my_objective = render_objective_text(me["objective"], players)
 
-        time_remaining = None
-        if self.state["phase_end_time"]:
-            time_remaining = max(0, ceil(self.state["phase_end_time"] - time.time()))
+        time_remaining = self._time_remaining()
 
         return {
             "phase": self.state["phase"],
@@ -627,8 +683,7 @@ class Game:
             "total_rounds": self.state["settings"]["total_rounds"],
             "mature_rumors": self.state["settings"]["mature_rumors"],
             "time_remaining": time_remaining,
-            "phase_duration": (self.state.get("action_seconds_this_round") or self.state["settings"]["action_seconds"])
-                              if self.state["phase"] == "action" else self.state["settings"].get(f'{self.state["phase"]}_seconds'),
+            "phase_duration": self._phase_duration(),
             "round_event": campus.describe(self.state.get("round_event")) if self.state["phase"] in ("action", "vote") else None,
             "i_have_accused": viewer_pid in self.state.get("accused", []),
             "awards": self.state.get("awards"),
@@ -646,10 +701,7 @@ class Game:
             "vote_budget": scoring.VOTE_BUDGET,
             "rumor_reveal": self.state.get("rumor_reveal"),
             "rumor_feed": self.state.get("rumor_feed", []),
-            "final_results": [
-                {**result, "player_id": players[result["player_id"]]["public_id"]}
-                for result in self.state["final_results"]
-            ] if self.state["final_results"] is not None else None,
+            "final_results": self._final_results_view(),
         }
 
 

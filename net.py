@@ -17,3 +17,9 @@ def get_local_ip() -> str:
     finally:
         s.close()
     return ip
+
+
+def public_url():
+    """The internet address set by `run.py --online`, or None on plain WiFi."""
+    import os
+    return os.environ.get("RUMOR_PUBLIC_URL") or None

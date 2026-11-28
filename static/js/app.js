@@ -142,6 +142,11 @@
   stage.setAttribute("aria-live", "polite");
   document.body.append(stage);
   let lastSeq = null;
+  const motion = window.Cards3D || { flipIn() {}, deal() {}, fly() {}, inspect() {}, slam() {} };
+  const seenRumors = new Map(); // rumor id -> tier, so new and escalating cards get animated
+  const seenPlayers = new Set();
+  let characterDealt = false;
+  let resultsDealt = false;
 
   function buzz(pattern) {
     try { navigator.vibrate?.(pattern); } catch { /* not supported */ }
@@ -236,6 +241,7 @@
   function render(update) {
     const phaseChanged = !state || update.phase !== state.phase || update.round_number !== state.round_number;
     if (phaseChanged) {
+      if (update.phase !== "gameover") resultsDealt = false;
       ballot = {};
       recipients.clear();
     }
@@ -325,6 +331,10 @@
             ${card.relationship ? `<p><strong>Hidden relationship</strong><br>${esc(card.relationship)}</p>` : ""}
           </details>` : ""}
       </section>`;
+    if (!characterDealt) {
+      characterDealt = true;
+      motion.flipIn(character.querySelector(".identity"), { duration: 900 });
+    }
   }
 
   function renderHost() {
@@ -435,10 +445,23 @@
         spread.dataset.available = true;
         updateCommandButtons();
       };
-      spread.onclick = () => send("action", { action: "spread", rumor_id: id, target_id: recipients.get(id) });
+      spread.onclick = () => {
+        const targetId = recipients.get(id);
+        send("action", { action: "spread", rumor_id: id, target_id: targetId });
+        if (pending !== "action") return;
+        const target = state.players.find(player => player.id === targetId);
+        const seat = players.querySelector(`[data-player="${CSS.escape(targetId || "")}"] .avatar`);
+        motion.fly(card.querySelector("summary"), seat, {
+          label: `<b>🤫 Gist</b><small>to ${esc(target?.name.split(" ")[0] || "them")}</small>`,
+          tone: card.querySelector(".tier.red") ? "red" : card.querySelector(".tier.yellow") ? "yellow" : "",
+        });
+      };
     }
     const investigate = card.querySelector("[data-investigate]");
-    if (investigate) investigate.onclick = () => send("action", { action: "investigate", rumor_id: id });
+    if (investigate) investigate.onclick = () => {
+      send("action", { action: "investigate", rumor_id: id });
+      if (pending === "action") motion.inspect(card);
+    };
     card.addEventListener("toggle", () => {
       if (!card.open || !card.isConnected) return;
       for (const other of card.parentElement.querySelectorAll("details[open]")) {
@@ -465,6 +488,7 @@
     byId("empty-rumors").hidden = state.rumors.length !== 0;
     const previous = new Map([...list.children].map(card => [card.dataset.rumor, card]));
     const template = document.createElement("template");
+    const dealt = [];
     for (const rumor of state.rumors) {
       const card = previous.get(rumor.id);
       previous.delete(rumor.id);
@@ -477,7 +501,12 @@
       wireRumor(nextCard);
       if (card) card.replaceWith(nextCard);
       else list.append(nextCard);
+      const seenTier = seenRumors.get(rumor.id);
+      if (seenTier === undefined) dealt.push(nextCard);
+      else if (seenTier !== rumor.tier) motion.flipIn(nextCard, { axis: "X", duration: 800 });
+      seenRumors.set(rumor.id, rumor.tier);
     }
+    motion.deal(dealt);
 
     for (const card of previous.values()) card.remove();
   }
@@ -543,7 +572,10 @@
         refreshBudget();
       };
     });
-    castButton.onclick = () => send("vote", { ballot });
+    castButton.onclick = () => {
+      send("vote", { ballot });
+      if (pending === "vote") motion.fly(castButton, null, { label: "<b>🗳️ Ballot</b><small>sealed</small>" });
+    };
     refreshBudget();
   }
 
@@ -591,7 +623,7 @@
         <div class="panel-heading"><h2>Campus awards</h2><span class="muted">As voted by the gist</span></div>
         <ul class="award-list">
           ${awards.map(award => `
-            <li>
+            <li class="award">
               <span class="award-emoji" aria-hidden="true">${esc(award.emoji)}</span>
               <div><p class="award-title">${esc(award.title)}</p><strong>${esc(award.name)}</strong><p class="muted">${esc(award.blurb)}</p></div>
             </li>`).join("")}
@@ -625,6 +657,14 @@
       </section>
       ${renderAwards(state.awards)}
       ${renderReveal(state.rumor_reveal || [])}`;
+    if (!resultsDealt) {
+      resultsDealt = true;
+      // Standings land from last place up, then the paper trail turns over.
+      const rows = [...main.querySelectorAll(".result-row")].reverse();
+      motion.deal(rows, { axis: "X", gap: 160, start: 300 });
+      motion.deal(main.querySelectorAll(".award"), { gap: 120, start: 300 + rows.length * 160 });
+      motion.deal(main.querySelectorAll(".reveal-list li"), { gap: 140, start: 900 + rows.length * 160 });
+    }
   }
 
   function renderReveal(reveal) {
@@ -658,7 +698,7 @@
         <div class="panel-heading"><h2>Players</h2><span class="muted">${state.players.length}</span></div>
         <ul class="players-list">
           ${state.players.map(player => `
-            <li class="player-row">
+            <li class="player-row" data-player="${player.id}">
               <div class="person">${avatar(player)}<div>
                 <strong>${esc(player.name)}${player.is_you ? " <span class='muted'>(you)</span>" : ""}</strong>
                 <p class="muted">${esc(player.descriptor)}${player.is_host ? " · Host" : ""}</p>
@@ -667,6 +707,9 @@
             </li>`).join("")}
         </ul>
       </section>`;
+    const arrivals = state.players.filter(player => !seenPlayers.has(player.id));
+    arrivals.forEach(player => seenPlayers.add(player.id));
+    motion.deal(arrivals.map(player => players.querySelector(`[data-player="${CSS.escape(player.id)}"]`)), { gap: 90, lift: 8 });
   }
 
   function renderFeed() {

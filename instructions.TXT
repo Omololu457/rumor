@@ -86,7 +86,21 @@ configuration runs run.py with --port 8001.
 Every screen has a sun/moon button in the top bar for light or dark mode.
 It follows the phone's own setting until someone taps it.
 
-The /display page is the QR-code screen. The /game page is the player
+The /display page is the big screen. Put it on a TV or projector from
+the host computer. In the lobby it shows the QR code and who has joined.
+During rounds it shows the clock, the campus event, every public rumor,
+the Reputation standings, who has locked in their move, and a news ticker.
+At the end it plays a drumroll, reveals the winner, and shows the awards
+and paper trail. It never shows anything private.
+
+Tap "Sound off" on the big screen once to turn on suspense sound: a
+heartbeat in the last 15 seconds of each phase, a boom when a round starts,
+a gavel when voting opens, stings when rumors go public, go Red, are
+exposed or are traced to their source, and a drumroll before the winner.
+Sound only plays on the big screen, so connect the host computer to
+speakers. Phones just vibrate.
+
+The /display page is also the QR-code screen. The /game page is the player
 screen, where you play, see your objective, and use any host controls.
 
 To test with just one computer, use a regular browser window for one
@@ -276,3 +290,11 @@ Start a new lobby and match after editing rumor or objective templates so
 the game deals fresh content. For new default phase durations, restart the
 server after editing game_state.py and reset the lobby so the new settings
 are used.
+
+
+PLAYING ON CHURCH / SCHOOL WIFI
+If phones can't connect over the WiFi, start the game with:
+    python run.py --online
+This opens a free internet link (needs: brew install cloudflared) and the QR
+code on the big screen switches to it. Phones can then join on any WiFi or
+mobile data. The laptop needs internet. A new link is made each time.

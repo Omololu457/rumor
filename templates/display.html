@@ -1,28 +1,85 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="tv-html">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Join the table · Ìtàn Ìtàn</title>
+  <title>Ìtàn Ìtàn · Big screen</title>
   <meta name="theme-color" content="#1c2350">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
-  <script src="/static/js/theme.js?v=10"></script>
-  <link rel="stylesheet" href="/static/css/style.css?v=10">
+  <script src="/static/js/theme.js?v=12"></script>
+  <link rel="stylesheet" href="/static/css/style.css?v=12">
+  <script src="/static/js/sound.js?v=12" defer></script>
+  <script src="/static/js/cards3d.js?v=12" defer></script>
+  <script src="/static/js/display.js?v=12" defer></script>
 </head>
-<body class="phase-lobby">
-  <div class="shell">
-    <header class="topbar"><a class="wordmark" href="/"><span lang="yo">Ìtàn Ìtàn</span></a><div class="toolbar"><a class="quiet-link" href="/">Player lobby ↗</a></div></header>
-    <main class="qr-layout">
-      <div>
-        <p class="scene-label">Lagos campus</p>
-        <h1>Join the table</h1>
-        <p class="muted">Connect to the host’s local network. Scan the QR code with your phone or enter this address in your browser.</p>
-        <a class="address" href="{{ url }}">{{ url }}</a>
+<body class="tv phase-lobby">
+  <div class="shell tv-shell">
+    <header class="topbar">
+      <a class="wordmark" href="/"><span lang="yo">Ìtàn Ìtàn</span></a>
+      <div class="toolbar">
+        <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false">🔇 Sound off</button>
+        <a class="quiet-link" href="/">Player lobby ↗</a>
       </div>
-      <img src="/qr.png" alt="Scan to open the Rumor lobby" width="280" height="280">
-    </main>
+    </header>
+
+    <!-- Lobby: how to join, and who's in -->
+    <section id="tv-lobby">
+      <main class="qr-layout">
+        <div>
+          <p class="scene-label">Lagos campus</p>
+          <h1>Join the table</h1>
+          {% if online %}<p class="muted">Scan the code with your phone camera, or type this address into your browser. Any Wi-Fi or mobile data works.</p>{% else %}<p class="muted">Connect to the host’s Wi-Fi, then scan the code with your phone or type this address into your browser.</p>{% endif %}
+          <a class="address" href="{{ url }}">{{ url }}</a>
+        </div>
+        <img src="/qr.png" alt="Scan to open the Rumor lobby" width="280" height="280">
+      </main>
+      <section class="panel tv-roster">
+        <div class="panel-heading"><h2>At the table</h2><span class="pill" id="tv-count">0 joined</span></div>
+        <ul class="tv-faces" id="tv-faces"></ul>
+        <p class="muted" id="tv-roster-empty">Nobody yet. The first person to join is the host.</p>
+      </section>
+    </section>
+
+    <!-- During a round -->
+    <section id="tv-game" hidden>
+      <div class="phase-header tv-head">
+        <div>
+          <p class="phase-label" id="tv-label"></p>
+          <h1 id="tv-title"></h1>
+          <p class="campus-event" id="tv-event" hidden></p>
+        </div>
+        <div class="tv-clock" id="tv-clock">
+          <span id="tv-timer">0:00</span>
+          <progress id="tv-progress" aria-label="Time remaining"></progress>
+          <span class="tv-status" id="tv-status"></span>
+        </div>
+      </div>
+      <div class="tv-grid">
+        <section class="tv-board">
+          <div class="panel-heading section-heading"><h2>On everyone’s lips</h2><span class="muted" id="tv-whispers"></span></div>
+          <div id="tv-rumors"></div>
+        </section>
+        <aside class="panel tv-leaderboard">
+          <div class="panel-heading"><h2>Reputation</h2><span class="muted" id="tv-locked"></span></div>
+          <ol class="tv-standings" id="tv-standings"></ol>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Game over -->
+    <section id="tv-over" hidden>
+      <div class="phase-header">
+        <div>
+          <p class="phase-label">Game over</p>
+          <h1>The receipts are out</h1>
+          <p class="muted">Final standings, campus awards, and who really started what.</p>
+        </div>
+      </div>
+      <div id="tv-results"></div>
+    </section>
   </div>
+  <div class="tv-ticker" id="tv-ticker" hidden></div>
 </body>
 </html>
