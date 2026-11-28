@@ -1,5 +1,7 @@
 import socket
 
+DEFAULT_PORT = 8000
+
 
 def get_local_ip() -> str:
     """Best-effort guess at this machine's LAN IP (the one phones on the

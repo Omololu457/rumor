@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choose a character · Ìtàn Ìtàn</title>
+  <meta name="theme-color" content="#1c2350">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+  <script src="/static/js/theme.js?v=10"></script>
+  <link rel="stylesheet" href="/static/css/style.css?v=10">
+  <script src="/static/js/join.js?v=10" defer></script>
+</head>
+<body class="phase-lobby">
+  <div class="shell">
+    <header class="topbar"><a class="wordmark" href="/"><span lang="yo">Ìtàn Ìtàn</span></a><div class="toolbar"><a class="quiet-link" href="/display">Join QR ↗</a></div></header>
+    <main>
+      <div class="page-intro">
+        <p class="scene-label">Lagos campus</p>
+        <h1>Choose a character</h1>
+        <p>Choose Female or Male, then pick who you’ll play.</p>
+      </div>
+      {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+      {% if lobby_open %}
+        <nav id="gender-picker" class="gender-picker" aria-label="Character gender">
+          <a href="/?gender=female" data-gender="female" {% if gender == 'female' %}aria-current="true"{% endif %}>Female <span aria-hidden="true">→</span></a>
+          <a href="/?gender=male" data-gender="male" {% if gender == 'male' %}aria-current="true"{% endif %}>Male <span aria-hidden="true">→</span></a>
+        </nav>
+        <form id="join-form" class="join-layout" action="/join" method="post" enctype="multipart/form-data" {% if not gender %}hidden{% endif %}>
+          <section class="panel roster-panel" aria-labelledby="roster-heading">
+            <div class="panel-heading">
+              <h2 id="roster-heading">{{ gender | capitalize }} characters</h2>
+              <span id="roster-count" class="muted"></span>
+            </div>
+            <div class="character-grid" id="character-grid">
+              {% for p in characters %}
+                <label class="character-option" data-gender="{{ p.gender }}" {% if p.gender != gender %}hidden{% endif %}>
+                  <input type="radio" name="persona_id" value="{{ p.id }}" required
+                    {% if p.taken %}disabled{% elif p.id == selected_id %}checked{% endif %}>
+                  {% if p.portrait %}<img class="avatar portrait" src="{{ p.portrait }}" alt="" loading="lazy">{% else %}<span class="avatar" aria-hidden="true">{{ p.name.split() | map('first') | join }}</span>{% endif %}
+                  <span class="character-label">
+                    <strong>{{ p.name }}</strong>
+                    <span>{{ p.major }} · Dorm {{ p.dorm }}</span>
+                  </span>
+                  <span class="character-mark" aria-hidden="true"></span>
+                  {% if p.taken %}<span class="taken-label">Taken</span>{% endif %}
+                </label>
+              {% endfor %}
+            </div>
+          </section>
+          <section class="panel join-summary" aria-labelledby="seat-heading">
+            <h2 id="seat-heading">Your seat</h2>
+            <div class="seat-preview">
+              <span id="seat-initials" class="avatar large" aria-hidden="true">?</span>
+              <img id="seat-portrait" class="avatar large" alt="" hidden>
+              <img id="photo-preview" class="avatar large" alt="Your photo preview" hidden>
+              <div>
+                <strong id="seat-name">Choose a character</strong>
+                <p class="muted" id="seat-details">Your private card opens after you join.</p>
+              </div>
+            </div>
+            <div class="upload">
+              <label for="photo">Photo <span class="muted">· Optional</span></label>
+              <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="photo-help">
+              <small id="photo-help">Visible to the table. JPG, PNG, WebP, or GIF up to 5 MB.</small>
+              <div id="cropper" class="cropper" hidden>
+                <div id="crop-frame" class="crop-frame" aria-label="Drag to position your photo">
+                  <img id="crop-image" alt="" draggable="false">
+                </div>
+                <div class="crop-zoom">
+                  <label for="crop-zoom">Zoom</label>
+                  <input type="range" id="crop-zoom" min="1" max="5" step="0.01" value="1">
+                </div>
+                <small>Drag to move. Pinch, scroll, or use the slider to zoom.</small>
+                <button type="button" class="secondary" id="crop-remove">Remove photo</button>
+              </div>
+            </div>
+          </section>
+          <div class="join-cta">
+            <button type="submit" class="primary" id="join-button"><span id="join-label">Join the lobby</span><span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+      {% elif not error %}
+        <p class="notice">A match is in progress. You can join when the host opens a new lobby.</p>
+      {% endif %}
+      <details class="content-note">
+        <summary>Content note</summary>
+        <p>Rumors are fictional and include drugs, sex, pregnancy, secret births and abortion, blackmail, bribery, insider trading, financial scandals, and cover-ups. Unless the host turns mature rumors off, they also include sexual assault, forced abortion, cult and gang violence, deaths and accidental killings, murder, and rehab.</p>
+      </details>
+    </main>
+  </div>
+</body>
+</html>
