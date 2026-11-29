@@ -95,6 +95,11 @@ def main():
 
     ip = get_local_ip()
     port = args.port
+    # A sleeping laptop freezes the game for every phone and blanks the big
+    # screen, so keep the Mac (and its display) awake while the server runs.
+    awake = None
+    if sys.platform == "darwin" and shutil.which("caffeinate"):
+        awake = subprocess.Popen(["caffeinate", "-dims", "-w", str(os.getpid())])
     tunnel = None
     if args.online:
         print("Opening the internet link (takes a few seconds)...")
@@ -111,6 +116,8 @@ def main():
         print("  (Works on any WiFi or mobile data. Keep this window open.)")
     else:
         print(f"  Everyone ELSE, open:      http://{ip}:{port}")
+    if awake:
+        print("  This Mac will stay awake until you stop the server.")
     print("  (Put the /display page on a big screen so people can")
     print("   scan the QR code or read the address off it.)")
     print("=" * 52)
@@ -119,6 +126,8 @@ def main():
     finally:
         if tunnel:
             tunnel.terminate()
+        if awake:
+            awake.terminate()
 
 
 if __name__ == "__main__":

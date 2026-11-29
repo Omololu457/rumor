@@ -132,3 +132,22 @@ final standings are dealt from last place up. Cards tilt toward your finger or
 mouse. All of it is plain CSS 3D (`static/js/cards3d.js`) and switches off for
 anyone whose phone is set to reduce motion.
 
+### Practising with bots
+
+You don't need a crowd to test. Start the server, join from your phone first
+(so you're the host), then in a second terminal run:
+
+    python bots.py 5
+
+Five computer players take free characters and play on their own: they spread
+and investigate rumors, vote, sometimes call the source, and react with emoji.
+Add `--url https://….trycloudflare.com` for a game started with `--online`, or
+`--host-start` to let a bot start the game when no person is playing. Ctrl+C
+stops them. Players: 2 minimum, 30 maximum (one per character); 5 to 12 plays best.
+
+### Keep the host laptop awake
+
+On a Mac, `run.py` keeps the computer and its screen awake while the server
+runs. If the laptop sleeps, the game freezes for every phone and the big screen
+goes dark. Keep the lid open unless the laptop is plugged into power and the
+projector: with the lid closed and no external screen, macOS sleeps anyway.

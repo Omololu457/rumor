@@ -298,3 +298,8 @@ If phones can't connect over the WiFi, start the game with:
 This opens a free internet link (needs: brew install cloudflared) and the QR
 code on the big screen switches to it. Phones can then join on any WiFi or
 mobile data. The laptop needs internet. A new link is made each time.
+
+KEEP THE HOST LAPTOP AWAKE
+run.py stops a Mac from sleeping while the game runs. Keep the lid OPEN (or
+plug the laptop into power AND the projector). A closed lid with no screen
+attached puts the Mac to sleep and freezes the game for everyone.
