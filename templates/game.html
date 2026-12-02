@@ -2,17 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Play · Ìtàn Ìtàn</title>
   <meta name="theme-color" content="#1c2350">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
-  <script src="/static/js/theme.js?v=12"></script>
-  <link rel="stylesheet" href="/static/css/style.css?v=12">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&family=Unbounded:wght@600;700;800&display=swap">
+  <script src="/static/js/theme.js?v=13"></script>
+  <link rel="stylesheet" href="/static/css/style.css?v=18">
   <script src="/static/js/cards3d.js?v=12" defer></script>
-  <script src="/static/js/app.js?v=13" defer></script>
+  <script src="/static/js/app.js?v=16" defer></script>
   <script src="/static/js/tutorial.js?v=12" defer></script>
+  <script src="/static/js/arcade.js?v=1" defer></script>
+  <script src="/static/js/practice.js?v=1" defer></script>
 </head>
 <body class="phase-lobby">
   <div class="shell">
@@ -41,7 +43,6 @@
       <div class="game-layout">
         <aside class="side-column" aria-label="Your card and the table">
           <div id="character-block"></div>
-          <div id="host-block"></div>
           <div id="players-block"></div>
         </aside>
         <section class="play-column" aria-label="Current phase">
@@ -58,6 +59,7 @@
       <form method="dialog"><button class="secondary" type="submit">Close</button></form>
     </div>
     <div id="tutorial" class="tut"></div>
+    <button type="button" class="primary full guide-practice" id="guide-practice">Try it yourself: play a practice round</button>
     <p>Finish with the highest <strong>Reputation</strong> after 5 rounds. Every round has an action phase and a vote.</p>
     <ol class="rules">
       <li><strong>Gossip is private.</strong> You start the game holding a couple of rumors that only you know. You can only pass on rumors someone told you. Spreading one earns 2 Influence.</li>

@@ -2,23 +2,24 @@
 <html lang="en" class="tv-html">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ìtàn Ìtàn · Big screen</title>
   <meta name="theme-color" content="#1c2350">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
-  <script src="/static/js/theme.js?v=12"></script>
-  <link rel="stylesheet" href="/static/css/style.css?v=12">
-  <script src="/static/js/sound.js?v=12" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=DM+Sans:opsz,wght@9..40,400..700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&family=Unbounded:wght@600;700;800&display=swap">
+  <script src="/static/js/theme.js?v=13"></script>
+  <link rel="stylesheet" href="/static/css/style.css?v=18">
+  <script src="/static/js/sound.js?v=13" defer></script>
   <script src="/static/js/cards3d.js?v=12" defer></script>
-  <script src="/static/js/display.js?v=12" defer></script>
+  <script src="/static/js/display.js?v=18" defer></script>
 </head>
 <body class="tv phase-lobby">
   <div class="shell tv-shell">
     <header class="topbar">
       <a class="wordmark" href="/"><span lang="yo">Ìtàn Ìtàn</span></a>
       <div class="toolbar">
+        <button type="button" class="sound-toggle" id="fullscreen-toggle">Full screen</button>
         <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false">🔇 Sound off</button>
         <a class="quiet-link" href="/">Player lobby ↗</a>
       </div>
@@ -30,15 +31,32 @@
         <div>
           <p class="scene-label">Lagos campus</p>
           <h1>Join the table</h1>
-          {% if online %}<p class="muted">Scan the code with your phone camera, or type this address into your browser. Any Wi-Fi or mobile data works.</p>{% else %}<p class="muted">Connect to the host’s Wi-Fi, then scan the code with your phone or type this address into your browser.</p>{% endif %}
+          {% if online %}
+            <p class="muted">Point your phone camera at the code, or type this address into your browser. Any Wi-Fi or mobile data works.</p>
+          {% elif wifi_name %}
+            <p class="muted">Join the Wi-Fi <strong class="wifi-name">{{ wifi_name }}</strong>{% if wifi_qr %} (scan step 1){% endif %}, then point your phone camera at the game code or type this address.</p>
+          {% else %}
+            <p class="muted">Get on the same Wi-Fi as this screen, then point your phone camera at the code or type this address into your browser.</p>
+          {% endif %}
           <a class="address" href="{{ url }}">{{ url }}</a>
         </div>
-        <img src="/qr.png" alt="Scan to open the Rumor lobby" width="280" height="280">
+        <div class="join-steps">
+          {% if wifi_qr %}
+          <figure class="join-step">
+            <img src="/wifi-qr.png" alt="Scan to join the Wi-Fi {{ wifi_name }}" width="280" height="280">
+            <figcaption><b>1</b> Join the Wi-Fi</figcaption>
+          </figure>
+          {% endif %}
+          <figure class="join-step">
+            <img src="/qr.png" alt="Scan to open the game" width="280" height="280">
+            <figcaption>{% if wifi_qr %}<b>2</b> {% endif %}Open the game</figcaption>
+          </figure>
+        </div>
       </main>
       <section class="panel tv-roster">
         <div class="panel-heading"><h2>At the table</h2><span class="pill" id="tv-count">0 joined</span></div>
         <ul class="tv-faces" id="tv-faces"></ul>
-        <p class="muted" id="tv-roster-empty">Nobody yet. The first person to join is the host.</p>
+        <p class="muted" id="tv-roster-empty">Nobody yet. Scan the code to grab a character.</p>
       </section>
     </section>
 
@@ -81,5 +99,31 @@
     </section>
   </div>
   <div class="tv-ticker" id="tv-ticker" hidden></div>
+
+  <!-- Only shown on the computer running the game: it is the host. -->
+  <aside class="tv-host" id="tv-host" aria-label="Host controls" hidden>
+    <p class="tv-host-label">Host controls <span>· only on this computer</span></p>
+    <div class="tv-host-row" id="tv-host-settings">
+      <label class="tv-host-field"><span>Rounds</span><select id="host-rounds" data-setting="total_rounds"></select></label>
+      <label class="tv-host-field"><span>Action timer</span><select id="host-action" data-setting="action_seconds"></select></label>
+      <label class="tv-host-field"><span>Vote timer</span><select id="host-vote" data-setting="vote_seconds"></select></label>
+    </div>
+    <div class="tv-host-row" id="tv-host-lobby">
+      <label class="tv-host-toggle"><input type="checkbox" id="host-mature"> <span>Mature rumors</span></label>
+      <button type="button" class="secondary danger" id="host-clear">Clear lobby</button>
+      <button type="button" class="primary" id="host-start">Start the game</button>
+    </div>
+    <div class="tv-host-row" id="tv-host-game" hidden>
+      <button type="button" class="secondary" id="host-pause">Pause</button>
+      <button type="button" class="secondary" id="host-advance">Open voting early</button>
+      <button type="button" class="secondary danger" id="host-end">End the game</button>
+    </div>
+    <div class="tv-host-row" id="tv-host-over" hidden>
+      <button type="button" class="secondary" id="host-new">New lobby, new players</button>
+      <button type="button" class="primary" id="host-rematch">Rematch, same players</button>
+    </div>
+    <p class="tv-host-error" id="host-error" role="alert" hidden></p>
+    <p class="tv-host-keys" id="host-keys"></p>
+  </aside>
 </body>
 </html>

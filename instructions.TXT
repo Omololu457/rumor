@@ -79,8 +79,8 @@ configuration runs run.py with --port 8001.
    available character and select "Join the lobby." You can add a photo
    in JPG, JPEG, PNG, WebP, or GIF format, up to 5 MB. The chosen name,
    major, dorm, and optional photo are visible to the table.
-5. Once everyone has joined, the first player selects "Start the game"
-   from Host controls. The lobby requires at least two players and closes
+5. Once everyone has joined, select "Start the game" in the host
+   controls on this computer's /display page. The lobby requires at least two players and closes
    to new players when the match begins.
 
 Every screen has a sun/moon button in the top bar for light or dark mode.
@@ -101,7 +101,8 @@ Sound only plays on the big screen, so connect the host computer to
 speakers. Phones just vibrate.
 
 The /display page is also the QR-code screen. The /game page is the player
-screen, where you play, see your objective, and use any host controls.
+screen, where you play and see your objective. Host controls live on the
+/display page of the computer running the game, not on anyone's phone.
 
 To test with just one computer, use a regular browser window for one
 player and a private window or a second browser profile for the other.
@@ -119,7 +120,10 @@ Goal
   below where it started.
 
 Before the match (host only)
-  The lobby has an "Include mature rumors" switch. Turn it off to leave
+  The host is the computer running the game. Its /display page shows the
+  host controls in the bottom corner: start the game, end a round early,
+  end the game, and clear the lobby. They only appear on a browser on this
+  computer. The lobby controls include a "Mature rumors" switch. Turn it off to leave
   out rumors about sexual assault, forced abortion, cult and gang
   violence, death (including accidental killings), murder, and rehab. Either way, the pool is rich-kid scandal gossip: drugs, affairs,
   sugar daddies, pregnancy, secret births, hidden children, bought admissions, insider trading, blackmail, insider trading, and family
@@ -201,12 +205,10 @@ End of the match
 - Lobbies and finished games are not kept: restarting the server opens an
   empty lobby, and their photos are deleted.
 - In the lobby, a player whose screen has been closed for 3 minutes loses
-  their seat (and photo). If the host leaves, the next player to have
-  joined becomes host.
+  their seat (and photo).
 - After a match, the host can choose "Open a new lobby" and confirm. In
   the lobby, "Clear the lobby" does the same. Either one clears the roster,
-  the match, and every uploaded photo. Everyone joins again, and the first
-  person to join becomes the new host.
+  the match, and every uploaded photo. Everyone joins again.
 - To start completely fresh from the terminal, launch with --new
   (for example: ./.rumor-venv/bin/python run.py --new). This deletes the
   saved match and all uploaded photos before the server starts.
@@ -257,9 +259,10 @@ The host computer works but phones cannot join
   host firewall. Keep the host computer awake and the terminal open.
 
 The host controls are missing
-  Open the player screen in the original browser profile and at the same
-  address used by the first player. The QR screen has no player controls.
-  The Start button becomes available when two players have joined.
+  They only show on the /display page in a browser on the computer running
+  the game. Open http://localhost:8000/display there (use your port), not
+  the --online link and not a phone. The Start button becomes available
+  when two players have joined.
 
 A phone says "Connection lost" or a player action fails
   Wait for the connection to return, then reload if needed. Use the same

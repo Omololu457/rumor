@@ -6,7 +6,6 @@
   const message = byId("game-message");
   const main = byId("main-block");
   const character = byId("character-block");
-  const host = byId("host-block");
   const players = byId("players-block");
   const feed = byId("rumor-feed");
   const guide = byId("guide");
@@ -23,7 +22,7 @@
   const recipients = new Map();
 
   const phases = {
-    lobby: ["Lobby", "Waiting for players", "The first player to join is the host. Two players are enough to start."],
+    lobby: ["Lobby", "Waiting for players", "The host starts the game from the big screen once two or more people have joined."],
     action: ["Action phase", "Make your move", "Pass on a rumor you've heard, or investigate one you can see."],
     vote: ["Voting phase", "Rate the table", "Hand out every Snake and Honesty point. Snake costs Reputation; Honesty earns it."],
     gameover: ["Game over", "Final standings", "The table is ranked by Reputation, including secret-objective bonuses."],
@@ -195,11 +194,13 @@
       Red: aboutMe ? "Your name is everywhere" : "The whole campus is talking",
       Debunked: "Exposed as a lie",
       Sourced: aboutMe ? "You got caught" : "Source caught",
+      Snake: aboutMe ? "The table called you a snake" : "Snake of the round",
+      Saint: aboutMe ? "The table trusts you" : "Saint of the round",
     }[event.kind] || "Fresh gist";
     const node = document.createElement("article");
     node.className = `gist gist-${event.kind.toLowerCase()}${aboutMe ? " about-me" : ""}`;
     node.innerHTML = `
-      <p class="gist-kicker"><span class="gist-dot" aria-hidden="true"></span>${event.kind === "Debunked" ? "Cleared" : event.kind === "Sourced" ? "Receipts" : "Breaking gist"} · ${esc(event.kind)}</p>
+      <p class="gist-kicker"><span class="gist-dot" aria-hidden="true"></span>${{ Debunked: "Cleared", Sourced: "Receipts", Snake: "Vote result", Saint: "Vote result" }[event.kind] || "Breaking gist"} · ${esc(event.kind)}</p>
       <strong>${esc(headline)}</strong>
       <p>${esc(event.text)}</p>`;
     node.onclick = () => node.remove();
@@ -212,19 +213,26 @@
 
   function announce(previous, current, phaseChanged) {
     const newestSeq = Math.max(0, ...current.rumor_feed.map(event => event.seq || 0));
+    let verdictShown = false;
     if (lastSeq !== null) {
       const myId = current.players.find(player => player.is_you)?.id;
       current.rumor_feed
         .filter(event => (event.seq || 0) > lastSeq)
-        .forEach(event => breaking(event, (event.about_ids || []).includes(myId)));
+        .forEach(event => {
+          if (event.kind === "Snake" || event.kind === "Saint") verdictShown = true;
+          breaking(event, (event.about_ids || []).includes(myId));
+        });
     }
     lastSeq = newestSeq;
     if (!previous || !phaseChanged) return;
     if (current.phase === "action") {
-      const kicker = `Round ${current.round_number} of ${current.total_rounds}`;
-      splash(current.round_event ? `${kicker} · ${current.round_event.name}` : kicker,
-        current.round_number === current.total_rounds ? "Last round. Make it count." : "Spill or dig.",
-        current.round_event?.text);
+      // Let the vote verdict be read before the new round's banner covers it.
+      setTimeout(() => {
+        const kicker = `Round ${current.round_number} of ${current.total_rounds}`;
+        splash(current.round_event ? `${kicker} · ${current.round_event.name}` : kicker,
+          current.round_number === current.total_rounds ? "Last round. Make it count." : "Spill or dig.",
+          current.round_event?.text);
+      }, verdictShown ? 2600 : 0);
     }
     if (current.phase === "vote") splash(`Round ${current.round_number} · Vote`, "Who’s the snake?");
     if (current.phase === "gameover") splash("Game over", "The receipts are out.");
@@ -256,6 +264,11 @@
     document.body.className = `phase-${state.phase}`;
     reactionBar.hidden = state.phase === "lobby";
     announce(previous, state, phaseChanged);
+    // The game is starting: put the waiting-room games away.
+    if (phaseChanged && state.phase !== "lobby") {
+      window.ItanArcade?.close();
+      window.ItanPractice?.close();
+    }
     const [label, title, description] = phases[state.phase];
     byId("phase-label").textContent = state.phase === "lobby" || state.phase === "gameover"
       ? label : `Round ${state.round_number} of ${state.total_rounds} · ${label}`;
@@ -268,17 +281,18 @@
     if (!clock.hidden) {
       const minutes = Math.floor(state.time_remaining / 60);
       const seconds = String(state.time_remaining % 60).padStart(2, "0");
-      byId("timer").textContent = `${minutes}:${seconds}`;
+      byId("timer").textContent = state.paused ? `Paused · ${minutes}:${seconds}` : `${minutes}:${seconds}`;
       progress.max = state.phase_duration || 1;
       progress.value = state.time_remaining;
-      clock.classList.toggle("urgent", state.time_remaining <= 10);
+      clock.classList.toggle("urgent", !state.paused && state.time_remaining <= 10);
+      clock.classList.toggle("paused", Boolean(state.paused));
+      nudge();
     }
 
     const active = document.activeElement;
     const focusId = active?.id;
     const me = state.players.find(player => player.is_you);
     updateSection("character", [me, state.my_objective, state.my_character, state.phase], renderCharacter);
-    updateSection("host", [state.you_are_host, state.phase, state.phase === "lobby" && state.players.length, state.mature_rumors], renderHost);
     if (state.phase === "lobby") updateSection("main", ["lobby", state.players.length], renderLobby);
     if (state.phase === "action") {
       updateSection("main", ["action", state.round_number, state.i_have_acted, state.investigation_chance, state.rumors], renderAction);
@@ -295,6 +309,17 @@
     if (!phaseChanged && focusId && !active.isConnected) byId(focusId)?.focus({ preventScroll: true });
   }
 
+  // A buzz when time is nearly up and you still haven't moved or voted.
+  let nudged = "";
+  function nudge() {
+    const waiting = (state.phase === "action" && !state.i_have_acted) || (state.phase === "vote" && !state.i_have_voted);
+    const key = `${state.phase}-${state.round_number}`;
+    if (!waiting || state.paused || state.time_remaining > 10 || state.time_remaining <= 0 || nudged === key) return;
+    nudged = key;
+    buzz([200, 100, 200]);
+    showMessage(state.phase === "action" ? "10 seconds left to make your move." : "10 seconds left to cast your ballot.", true);
+  }
+
   function renderCharacter() {
     const me = state.players.find(player => player.is_you);
     if (!me) {
@@ -309,7 +334,7 @@
           ${avatar(me, "large")}
           <div>
             <h2>${esc(me.name)}</h2>
-            <p class="muted">${esc(me.descriptor)}${me.is_host ? " · Host" : ""}</p>
+            <p class="muted">${esc(me.descriptor)}</p>
           </div>
         </div>
         <div class="stats">
@@ -337,54 +362,24 @@
     }
   }
 
-  function renderHost() {
-    if (!state.you_are_host) {
-      host.replaceChildren();
-      return;
-    }
-    if (state.phase === "lobby") {
-      host.innerHTML = `
-        <section class="panel">
-          <h2>Host controls</h2>
-          <label class="toggle">
-            <input type="checkbox" id="mature-toggle" data-command ${state.mature_rumors ? "checked" : ""}>
-            <span>Include mature rumors <small class="muted">(assault, forced abortion, cult violence, death, murder, rehab)</small></span>
-          </label>
-          <button class="primary full" id="btn-start" data-command data-available="${state.players.length >= 2}">Start the game</button>
-          <button class="secondary danger full" id="btn-clear-lobby" data-command>Clear the lobby</button>
-        </section>`;
-      byId("btn-clear-lobby").onclick = () => confirmCommand("host_reset", "Clear the lobby", "Everyone is removed, uploaded photos are deleted, and players pick characters again.");
-      byId("btn-start").onclick = () => send("host_start");
-      byId("mature-toggle").onchange = event => send("host_set_mature", { enabled: event.target.checked });
-      return;
-    }
-    const wasOpen = host.querySelector("details")?.open;
-    host.innerHTML = `
-      <details class="panel host-panel" ${wasOpen || state.phase === "gameover" ? "open" : ""}>
-        <summary>Host controls</summary>
-        <div class="button-group">
-          ${state.phase === "gameover" ? `
-            <button class="primary full" id="btn-reset" data-command>Open a new lobby</button>` : `
-            <button class="secondary full" id="btn-end-round" data-command>${state.phase === "action" ? "Open voting early" : "Tally votes early"}</button>
-            <button class="secondary danger full" id="btn-end-game" data-command>End the game</button>`}
-        </div>
-      </details>`;
-    const advance = byId("btn-end-round");
-    if (advance) advance.onclick = () => send("host_end_round");
-    const end = byId("btn-end-game");
-    if (end) end.onclick = () => confirmCommand("host_end_game", "End the game", "Everyone’s secret objectives and final scores will be revealed.");
-    const reset = byId("btn-reset");
-    if (reset) reset.onclick = () => confirmCommand("host_reset", "Open a new lobby", "This clears the finished match and deletes uploaded photos. Everyone chooses a character again.");
-  }
-
   function renderLobby() {
     const count = state.players.length;
     main.innerHTML = `
       <section class="panel lobby-panel">
         <div class="panel-heading"><h2>The table</h2><span class="pill">${count} joined</span></div>
-        <p>${count < 2 ? "Invite one more player to start." : state.you_are_host ? "Start when everyone has joined." : "The host can start when everyone is ready."}</p>
+        <p>${count < 2 ? "Waiting for one more player. Share the QR on the big screen." : "Keep an eye on the big screen. The host starts from there."}</p>
         <a class="secondary button" href="/display" target="_blank" rel="noopener">Show join QR</a>
+      </section>
+      <section class="panel waiting-panel">
+        <div class="panel-heading"><h2>While you wait</h2></div>
+        <p>Learn by playing a guided practice round, or kill time with a minigame until the host starts.</p>
+        <div class="waiting-actions">
+          <button type="button" class="secondary" id="btn-wait-tutorial">Play a practice round</button>
+          <button type="button" class="primary" id="btn-wait-games">Play minigames</button>
+        </div>
       </section>`;
+    byId("btn-wait-tutorial").onclick = () => window.ItanPractice?.open();
+    byId("btn-wait-games").onclick = () => window.ItanArcade?.open();
   }
 
   function rumorSource(rumor) {
@@ -701,9 +696,9 @@
             <li class="player-row" data-player="${player.id}">
               <div class="person">${avatar(player)}<div>
                 <strong>${esc(player.name)}${player.is_you ? " <span class='muted'>(you)</span>" : ""}</strong>
-                <p class="muted">${esc(player.descriptor)}${player.is_host ? " · Host" : ""}</p>
+                <p class="muted">${esc(player.descriptor)}</p>
               </div></div>
-              ${state.phase !== "lobby" ? `<span class="player-score" aria-label="${player.reputation} Reputation">${player.reputation} <small>Rep</small></span>` : ""}
+              ${state.phase !== "lobby" ? `<span class="player-score" aria-label="${player.reputation} Reputation${player.last_change ? `, ${player.last_change > 0 ? "up" : "down"} ${Math.abs(player.last_change)} last round` : ""}">${player.reputation} <small>Rep</small>${player.last_change ? `<small class="rep-delta ${player.last_change > 0 ? "up" : "down"}" aria-hidden="true">${player.last_change > 0 ? "▲" : "▼"}${Math.abs(player.last_change)}</small>` : ""}</span>` : ""}
             </li>`).join("")}
         </ul>
       </section>`;
@@ -722,6 +717,10 @@
   }
 
   byId("guide-open").onclick = () => guide.showModal();
+  byId("guide-practice").onclick = () => {
+    guide.close();
+    window.ItanPractice?.open();
+  };
   const photoViewer = byId("photo-viewer");
   document.addEventListener("click", event => {
     const button = event.target.closest(".avatar-button");

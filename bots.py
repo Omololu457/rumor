@@ -2,12 +2,12 @@
 Practice bots for Rumor: fill the table with computer players so you can test
 a full game without rounding up a crowd.
 
-Start the game server first, join from your own phone (so you're the host),
+Start the game server first, open /display on this computer (it is the host),
 then in a second terminal:
 
     python bots.py 5                      # add 5 bots to the game on this computer
     python bots.py 8 --url https://xyz.trycloudflare.com   # a game started with --online
-    python bots.py 4 --host-start         # bots only: the first bot starts the game
+    python bots.py 4 --host-start         # start the game once the bots are in
 
 Bots pick free characters, spread and investigate rumors at human-ish speed,
 hand out Snake and Honesty points, sometimes call the source, and react with
@@ -58,17 +58,14 @@ def join(base, persona_id):
 
 
 class Bot:
-    def __init__(self, base, pid, name, host_start, total):
+    def __init__(self, base, pid, name):
         self.base = base
         self.pid = pid
         self.name = name
-        self.host_start = host_start
-        self.total = total
         self.state = None
         self.ws = None
         self.planned = None  # (phase, round) we've already scheduled a move for
         self.last_seq = None
-        self.started = False
 
     def log(self, text):
         print(f"  [{self.name}] {text}", flush=True)
@@ -104,12 +101,8 @@ class Bot:
         s = self.state
         await self.maybe_react(s)
         key = (s["phase"], s["round_number"])
-        if s["phase"] == "lobby" and self.host_start and s.get("you_are_host") and not self.started \
-                and len(s["players"]) >= self.total:
-            self.started = True
-            self.log("everyone's here, starting the game")
-            await asyncio.sleep(2)
-            await self.send({"type": "host_start", "phase": "lobby", "round": s["round_number"]})
+        if s["phase"] in ("lobby", "gameover"):
+            self.planned = None  # a rematch replays round 1, so forget old plans
         if s["phase"] == "action" and not s.get("i_have_acted") and self.planned != key:
             self.planned = key
             asyncio.create_task(self.later(key, self.act))
@@ -171,13 +164,33 @@ class Bot:
             await self.send({"type": "react", "emoji": random.choice(REACTIONS)})
 
 
+async def start_when_ready(base, total):
+    """Press the host's Start button through the big-screen connection. Only
+    works when the bots run on the computer hosting the game."""
+    scheme = "wss" if base.startswith("https") else "ws"
+    url = f"{scheme}://{urllib.parse.urlsplit(base).netloc}/ws/screen"
+    async with websockets.connect(url, open_timeout=20) as ws:
+        async for raw in ws:
+            view = json.loads(raw)
+            if "phase" not in view:
+                continue
+            if not view.get("you_are_host"):
+                print("--host-start only works on the computer running the game (use a localhost --url).")
+                return
+            if view["phase"] == "lobby" and len(view["players"]) >= total:
+                await asyncio.sleep(2)
+                print("Everyone's here. Starting the game.", flush=True)
+                await ws.send(json.dumps({"type": "host_start", "phase": "lobby", "round": view["round_number"]}))
+                return
+
+
 async def main():
     parser = argparse.ArgumentParser(description="Add practice bots to a Rumor game.")
     parser.add_argument("count", type=int, help="How many bots to add (1-29).")
     parser.add_argument("--url", default="http://localhost:8000",
                         help="The game's address (default http://localhost:8000).")
     parser.add_argument("--host-start", action="store_true",
-                        help="If a bot ends up as host, it starts the game once all bots have joined.")
+                        help="Start the game as the host once all bots have joined (bots on the host computer only).")
     args = parser.parse_args()
     if not 1 <= args.count <= 29:
         parser.error("count must be between 1 and 29")
@@ -196,16 +209,17 @@ async def main():
         except (OSError, urllib.error.URLError) as error:
             raise SystemExit(f"Couldn't reach the game at {base} ({error}). Is the server running?")
         if pid:  # no cookie means the character was taken or the game already started
-            bots.append(Bot(base, pid, persona["name"], args.host_start, 0))
+            bots.append(Bot(base, pid, persona["name"]))
             print(f"Joined as {persona['name']}", flush=True)
     if not bots:
         raise SystemExit("No bots could join. The game may have already started, or every character is taken.")
     if len(bots) < args.count:
         print(f"Only {len(bots)} bots could join (not enough free characters).")
-    for bot in bots:
-        bot.total = len(bots)
     print(f"\n{len(bots)} bots are at the table. Press Ctrl+C to stop them.\n", flush=True)
-    await asyncio.gather(*(bot.run() for bot in bots))
+    jobs = [bot.run() for bot in bots]
+    if args.host_start:
+        jobs.append(start_when_ready(base, len(bots)))
+    await asyncio.gather(*jobs)
 
 
 if __name__ == "__main__":

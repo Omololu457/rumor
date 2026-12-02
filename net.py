@@ -23,3 +23,27 @@ def public_url():
     """The internet address set by `run.py --online`, or None on plain WiFi."""
     import os
     return os.environ.get("RUMOR_PUBLIC_URL") or None
+
+
+def wifi_name():
+    """The Wi-Fi name the host typed with `run.py --wifi`, or None."""
+    import os
+    return os.environ.get("RUMOR_WIFI_NAME") or None
+
+
+def wifi_qr_payload():
+    """The text a phone camera reads to join the host's Wi-Fi in one scan
+    (the standard WIFI: format), or None when no Wi-Fi name was given."""
+    import os
+    name = wifi_name()
+    if not name:
+        return None
+    password = os.environ.get("RUMOR_WIFI_PASSWORD") or ""
+
+    def escape(value):
+        for char in '\;,:"':
+            value = value.replace(char, "\\" + char)
+        return value
+
+    security = "WPA" if password else "nopass"
+    return f"WIFI:T:{security};S:{escape(name)};P:{escape(password)};;"

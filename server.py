@@ -2,19 +2,20 @@ import asyncio
 import io
 import os
 import time
+import urllib.parse
 import uuid
 from contextlib import asynccontextmanager, suppress
 from typing import Optional
 
 import qrcode
 from fastapi import FastAPI, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from PIL import Image
 
-from game_state import game
-from net import DEFAULT_PORT, get_local_ip, public_url
+from game_state import HOST, game
+from net import DEFAULT_PORT, get_local_ip, public_url, wifi_name, wifi_qr_payload
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 UPLOAD_DIR = os.path.join(BASE_DIR, "static", "uploads")
@@ -37,7 +38,8 @@ PHOTO_FORMATS = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"
 class ConnectionManager:
     def __init__(self):
         self.active: dict[WebSocket, str] = {}
-        self.screens: set[WebSocket] = set()   # shared TV / projector screens
+        # Shared big screens -> whether that screen is the host (this computer).
+        self.screens: dict[WebSocket, bool] = {}
         self._lock = None
 
     @property
@@ -55,7 +57,7 @@ class ConnectionManager:
 
     def disconnect(self, ws: WebSocket):
         self.active.pop(ws, None)
-        self.screens.discard(ws)
+        self.screens.pop(ws, None)
 
     async def broadcast(self):
         async with self.broadcast_lock:
@@ -70,9 +72,9 @@ class ConnectionManager:
                     self.disconnect(ws)
             if self.screens:
                 view = game.screen_view()
-                for ws in list(self.screens):
+                for ws, is_host in list(self.screens.items()):
                     try:
-                        await ws.send_json(view)
+                        await ws.send_json({**view, "you_are_host": is_host})
                     except (WebSocketDisconnect, OSError, RuntimeError):
                         self.disconnect(ws)
 
@@ -243,10 +245,40 @@ async def game_page(request: Request):
 async def display_page(request: Request):
     """Meant for a laptop/TV screen, not a phone -- shows the QR + address
     so everyone else can join."""
+    host_screen = on_this_computer(request)
     return templates.TemplateResponse(
         "display.html",
-        {"request": request, "url": join_url(request), "online": bool(public_url())},
+        {
+            "request": request,
+            "url": join_url(request),
+            "online": bool(public_url()),
+            # The Wi-Fi QR holds the password, so only the host computer sees it.
+            "wifi_name": wifi_name() if not public_url() else None,
+            "wifi_qr": bool(host_screen and wifi_qr_payload() and not public_url()),
+        },
     )
+
+
+LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+# Set by proxies. Anything arriving through the --online tunnel carries one,
+# even though the tunnel itself connects from this computer.
+PROXY_HEADERS = ("cf-connecting-ip", "cf-ray", "x-forwarded-for", "forwarded", "x-real-ip")
+
+
+def on_this_computer(conn) -> bool:
+    """True only for a browser on the computer running the server: the
+    host. Phones on the WiFi and people on the internet link never pass."""
+    client = conn.client.host if conn.client else None
+    if client not in LOOPBACK and client != get_local_ip():
+        return False
+    if any(header in conn.headers for header in PROXY_HEADERS):
+        return False
+    origin = conn.headers.get("origin")
+    if origin:  # a web page on another site must not drive the host screen
+        hostname = urllib.parse.urlsplit(origin).hostname or ""
+        if hostname not in LOOPBACK and hostname != get_local_ip():
+            return False
+    return True
 
 
 def join_url(request: Request):
@@ -258,13 +290,27 @@ def join_url(request: Request):
     return f"http://{get_local_ip()}:{port}"
 
 
-@app.get("/qr.png")
-async def qr_code(request: Request):
-    img = qrcode.make(join_url(request))
+def qr_png(text):
+    img = qrcode.make(text, border=2)
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     buf.seek(0)
-    return StreamingResponse(buf, media_type="image/png")
+    return StreamingResponse(buf, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/qr.png")
+async def qr_code(request: Request):
+    return qr_png(join_url(request))
+
+
+@app.get("/wifi-qr.png")
+async def wifi_qr(request: Request):
+    """Scan to join the host's Wi-Fi. Never served off this computer, since
+    it carries the Wi-Fi password."""
+    payload = wifi_qr_payload()
+    if not payload or not on_this_computer(request) or public_url():
+        return Response(status_code=404)
+    return qr_png(payload)
 
 
 # ---------- WebSocket: real-time state sync ----------
@@ -292,32 +338,69 @@ def handle_game_message(pid, message):
 
     if msg_type == "accuse":
         return game.call_source(pid, message.get("rumor_id"), message.get("suspect_id"))
+    return False, "Unknown game command."
+
+
+def handle_host_message(message):
+    """Commands from the host computer's big screen."""
+    game.tick()
+    state = game.state
+    if not isinstance(message, dict):
+        return False, "Invalid host command."
+    if (message.get("round") != state["round_number"]
+            or message.get("phase") != state["phase"]):
+        return False, "The game has moved on. Try again."
+    msg_type = message.get("type")
     if msg_type == "host_start":
-        return game.start_game(pid)
+        return game.start_game(HOST)
     if msg_type == "host_end_round":
-        return game.host_end_round_early(pid)
+        return game.host_end_round_early(HOST)
     if msg_type == "host_end_game":
-        return game.host_end_game(pid)
+        return game.host_end_game(HOST)
     if msg_type == "host_set_mature":
-        return game.host_set_mature(pid, message.get("enabled"))
+        return game.host_set_mature(HOST, message.get("enabled"))
+    if msg_type == "host_settings":
+        return game.host_set_settings(HOST, message.get("settings"))
+    if msg_type == "host_pause":
+        return game.host_pause(HOST, message.get("paused"))
+    if msg_type == "host_rematch":
+        return game.host_rematch(HOST)
+    if msg_type == "host_kick":
+        ok, error, photo = game.host_kick(HOST, message.get("player_id"))
+        if photo:
+            with suppress(OSError):
+                os.remove(os.path.join(UPLOAD_DIR, photo))
+        return ok, error
     if msg_type == "host_reset":
-        ok, error = game.reset_lobby(pid)
+        ok, error = game.reset_lobby(HOST)
         if ok:
             clear_uploads()
         return ok, error
-    return False, "Unknown game command."
+    return False, "Unknown host command."
 
 
 @app.websocket("/ws/screen")
 async def screen_socket(ws: WebSocket):
-    """Read-only feed for the shared TV screen. Sends nothing private."""
+    """Feed for the shared big screen. Sends nothing private. When the screen
+    runs on the computer hosting the game, it also takes the host commands."""
+    is_host = on_this_computer(ws)
     await ws.accept()
-    manager.screens.add(ws)
+    manager.screens[ws] = is_host
     try:
         async with manager.broadcast_lock:
-            await ws.send_json(game.screen_view())
+            await ws.send_json({**game.screen_view(), "you_are_host": is_host})
         while True:
-            await ws.receive_text()  # the screen never sends commands; this just notices it leaving
+            try:
+                message = await ws.receive_json()
+            except ValueError:
+                continue
+            if not is_host:
+                continue  # other screens are read-only
+            ok, error = handle_host_message(message)
+            if not ok:
+                async with manager.broadcast_lock:
+                    await ws.send_json({"error": error})
+            await manager.broadcast()
     except WebSocketDisconnect:
         pass
     finally:

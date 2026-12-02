@@ -14,6 +14,15 @@ DEFAULT_ACTION_SECONDS = 75
 DEFAULT_VOTE_SECONDS = 45
 DEFAULT_TOTAL_ROUNDS = 5
 
+# What the host may choose in the lobby.
+ROUND_CHOICES = (3, 4, 5, 6, 7, 8)
+ACTION_SECOND_CHOICES = (45, 60, 75, 90, 120)
+VOTE_SECOND_CHOICES = (30, 45, 60, 90)
+
+# The big screen on the computer running the server is the host. It sends
+# host commands under this id; no player can ever have it (theirs are uuids).
+HOST = "host-screen"
+
 
 def new_state():
     return {
@@ -37,6 +46,7 @@ def new_state():
         "round_event": None,
         "accused": [],          # players who called a source this round
         "awards": None,
+        "paused_remaining": None,  # seconds left on the clock while the host has paused
     }
 
 
@@ -71,8 +81,17 @@ class Game:
             # otherwise test players linger in the next session's lobby.
             self.state = new_state()
             if loaded:
-                self.state["settings"]["mature_rumors"] = loaded.get("settings", {}).get("mature_rumors", True)
+                self._keep_settings(loaded.get("settings") or {})
         self._save()
+
+    def _keep_settings(self, old):
+        """Carry the host's choices over to a fresh lobby."""
+        for key in self.state["settings"]:
+            if key in old:
+                self.state["settings"][key] = old[key]
+
+    def _is_host(self, pid):
+        return pid == HOST
 
     def _role(self, pid):
         return self.state["players"][pid].get("role")
@@ -113,7 +132,6 @@ class Game:
             role = None
         name = (name or "").strip()[:30] or "Anonymous"
         pid = uuid.uuid4().hex
-        is_first = len(self.state["players"]) == 0
         self.state["players"][pid] = {
             "id": pid,
             "public_id": uuid.uuid4().hex,
@@ -133,14 +151,12 @@ class Game:
             "objective": None,
             "acted_this_round": False,
         }
-        if is_first:
-            self.state["host_id"] = pid
         self._save()
         return pid, None
 
     def start_game(self, pid):
-        if pid != self.state["host_id"]:
-            return False, "Only the host can start the game."
+        if not self._is_host(pid):
+            return False, "Only the host computer can start the game."
         if len(self.state["players"]) < 2:
             return False, "Need at least 2 players to start."
         if self.state["phase"] != "lobby":
@@ -163,11 +179,77 @@ class Game:
         return {p["photo"] for p in self.state["players"].values() if p.get("photo")}
 
     def reset_lobby(self, pid):
-        if pid != self.state["host_id"]:
-            return False, "Only the host can reset the lobby."
+        if not self._is_host(pid):
+            return False, "Only the host computer can reset the lobby."
         settings = self.state["settings"]
         self.state = new_state()
-        self.state["settings"]["mature_rumors"] = settings.get("mature_rumors", True)
+        self._keep_settings(settings)
+        self._save()
+        return True, None
+
+    def host_set_settings(self, pid, settings):
+        """Rounds and timer lengths, chosen in the lobby."""
+        if not self._is_host(pid):
+            return False, "Only the host computer can change the settings."
+        if self.state["phase"] != "lobby":
+            return False, "Settings are locked once the game starts."
+        if not isinstance(settings, dict):
+            return False, "Invalid settings."
+        allowed = {"total_rounds": ROUND_CHOICES, "action_seconds": ACTION_SECOND_CHOICES,
+                   "vote_seconds": VOTE_SECOND_CHOICES}
+        for key, value in settings.items():
+            if key not in allowed or type(value) is not int or value not in allowed[key]:
+                return False, "Invalid settings."
+        self.state["settings"].update(settings)
+        self._save()
+        return True, None
+
+    def host_kick(self, pid, public_id):
+        """Remove someone from the lobby. Returns (ok, error, photo filename)."""
+        if not self._is_host(pid):
+            return False, "Only the host computer can remove players.", None
+        if self.state["phase"] != "lobby":
+            return False, "Players can only be removed in the lobby.", None
+        target = next((key for key, p in self.state["players"].items() if p["public_id"] == public_id), None)
+        if not target:
+            return False, "That player has already left.", None
+        photos = self.drop_lobby_players([target])
+        return True, None, photos[0] if photos else None
+
+    def host_rematch(self, pid):
+        """Same players, same characters, fresh scores and rumors."""
+        if not self._is_host(pid):
+            return False, "Only the host computer can start a rematch."
+        if self.state["phase"] != "gameover":
+            return False, "A rematch can start once the game is over."
+        keep = {"id", "public_id", "name", "descriptor", "persona_id", "role", "photo"}
+        for player in self.state["players"].values():
+            for key in [key for key in player if key not in keep]:
+                del player[key]
+            player.update({"shield_used": False, "intel": {}, "reputation": 0, "starting_reputation": 0,
+                           "influence": 0, "snake_score": 0, "honesty_score": 0, "debunks": 0,
+                           "objective": None, "acted_this_round": False})
+        fresh = new_state()
+        for key in ("phase", "round_number", "phase_end_time", "rumors", "ballots", "final_results",
+                    "rumor_feed", "rumor_reveal", "event_order", "round_event", "accused", "awards",
+                    "paused_remaining"):
+            self.state[key] = fresh[key]
+        self._save()
+        return True, None
+
+    def host_pause(self, pid, paused):
+        if not self._is_host(pid):
+            return False, "Only the host computer can pause the game."
+        if self.state["phase"] not in ("action", "vote"):
+            return False, "Nothing to pause right now."
+        if not isinstance(paused, bool):
+            return False, "Invalid command."
+        if paused and self.state["paused_remaining"] is None:
+            self.state["paused_remaining"] = max(1.0, self.state["phase_end_time"] - time.time())
+            self.state["phase_end_time"] = None
+        elif not paused and self.state["paused_remaining"] is not None:
+            self.state["phase_end_time"] = time.time() + self.state["paused_remaining"]
+            self.state["paused_remaining"] = None
         self._save()
         return True, None
 
@@ -180,15 +262,13 @@ class Game:
             player = self.state["players"].pop(pid, None)
             if player and player.get("photo"):
                 photos.append(player["photo"])
-        if self.state["host_id"] not in self.state["players"]:
-            self.state["host_id"] = next(iter(self.state["players"]), None)
         if pids:
             self._save()
         return photos
 
     def host_set_mature(self, pid, enabled):
-        if pid != self.state["host_id"]:
-            return False, "Only the host can change the rumor pool."
+        if not self._is_host(pid):
+            return False, "Only the host computer can change the rumor pool."
         if self.state["phase"] != "lobby":
             return False, "The rumor pool is locked once the game starts."
         if not isinstance(enabled, bool):
@@ -202,7 +282,11 @@ class Game:
     def _begin_action_phase(self):
         self.state["phase"] = "action"
         self.state["ballots"] = {}
+        self.state["paused_remaining"] = None
         for p in self.state["players"].values():
+            # How much each player's Reputation moved over the round just played.
+            p["last_change"] = p["reputation"] - p.get("round_start_rep", p["reputation"])
+            p["round_start_rep"] = p["reputation"]
             p["acted_this_round"] = False
             p["action_note"] = p.pop("pending_note", None)
         order = self.state.get("event_order") or []
@@ -252,12 +336,14 @@ class Game:
     def _begin_vote_phase(self):
         self.state["phase"] = "vote"
         self.state["accused"] = []
+        self.state["paused_remaining"] = None
         seconds = self.state["settings"]["vote_seconds"]
         self.state["phase_end_time"] = time.time() + seconds
         self._save()
 
     def _resolve_round(self):
         players = self.state["players"]
+        self._vote_spotlight()
         immune = frozenset(pid for pid in players if self._role(pid) == "Social Climber")
         abstained = scoring.tally_round_votes(
             self.state["ballots"], players, immune,
@@ -267,6 +353,35 @@ class Game:
             players[pid]["pending_note"] = (
                 f"You didn't vote last round and lost {scoring.ABSTAIN_PENALTY} Reputation.")
         self.state["ballots"] = {}
+
+    def _vote_spotlight(self):
+        """Announce who the table just named the snake and the saint."""
+        players = self.state["players"]
+        for category, kind, label in (("snake", "Snake", "Snake of the round"),
+                                      ("honesty", "Saint", "Saint of the round")):
+            totals = {}
+            for voter, ballot in self.state["ballots"].items():
+                for target, points in ballot.items():
+                    if target in players and target != voter:
+                        totals[target] = totals.get(target, 0) + points.get(category, 0)
+            best = max(totals.values(), default=0)
+            if best <= 0:
+                continue
+            top = [pid for pid, total in totals.items() if total == best]
+            names = " and ".join(players[pid]["name"] for pid in top)
+            word = "Snake" if category == "snake" else "Honesty"
+            self._add_feed_event(kind, top, f"{label}: {names}, with {best} {word} point{'s' if best != 1 else ''}.")
+
+    def _add_feed_event(self, kind, about_pids, text):
+        feed = self.state.setdefault("rumor_feed", [])
+        self.state["feed_seq"] = self.state.get("feed_seq", 0) + 1
+        feed.append({
+            "seq": self.state["feed_seq"],
+            "kind": kind,
+            "about_ids": [self.state["players"][pid]["public_id"] for pid in about_pids if pid in self.state["players"]],
+            "text": text,
+        })
+        del feed[:-8]
 
     def tick(self):
         """Called roughly once a second by the background loop. Advances
@@ -293,18 +408,22 @@ class Game:
             self._begin_action_phase()
 
     def host_end_round_early(self, pid):
-        if pid != self.state["host_id"]:
-            return False, "Only the host can do that."
+        if not self._is_host(pid):
+            return False, "Only the host computer can do that."
         if self.state["phase"] not in ("action", "vote"):
             return False, "No round in progress."
+        if self.state["paused_remaining"] is not None:
+            self.state["phase_end_time"] = time.time()
+            self.state["paused_remaining"] = None
         self.force_advance()
         return True, None
 
     def host_end_game(self, pid):
-        if pid != self.state["host_id"]:
-            return False, "Only the host can end the game."
+        if not self._is_host(pid):
+            return False, "Only the host computer can end the game."
         if self.state["phase"] not in ("action", "vote"):
             return False, "No game in progress."
+        self.state["paused_remaining"] = None
 
         # If a vote is currently in-flight, count it before finishing up.
         if self.state["phase"] == "vote":
@@ -314,6 +433,10 @@ class Game:
 
     def _finish_game(self):
         players = self.state["players"]
+        self.state["paused_remaining"] = None
+        for p in players.values():
+            p["last_change"] = p["reputation"] - p.get("round_start_rep", p["reputation"])
+            p["round_start_rep"] = p["reputation"]
         completed_objectives = {
             pid_
             for pid_, player in players.items()
@@ -372,15 +495,7 @@ class Game:
     # ---------- Actions ----------
 
     def _add_rumor_event(self, rumor, kind, text=None):
-        feed = self.state.setdefault("rumor_feed", [])
-        self.state["feed_seq"] = self.state.get("feed_seq", 0) + 1
-        feed.append({
-            "seq": self.state["feed_seq"],
-            "kind": kind,
-            "about_ids": [self.state["players"][s]["public_id"] for s in rumor["subject_ids"] if s in self.state["players"]],
-            "text": text or render_rumor_text(rumor, self.state["players"]),
-        })
-        del feed[:-8]
+        self._add_feed_event(kind, rumor["subject_ids"], text or render_rumor_text(rumor, self.state["players"]))
 
     def submit_action(self, pid, action, rumor_id, target_id=None):
         if self.state["phase"] != "action":
@@ -578,7 +693,7 @@ class Game:
             "influence": p["influence"],
             "snake_score": p["snake_score"],
             "honesty_score": p["honesty_score"],
-            "is_host": pid_ == self.state["host_id"],
+            "last_change": p.get("last_change", 0),
             "is_you": pid_ == viewer_pid,
         }
 
@@ -590,6 +705,8 @@ class Game:
                 for result in self.state["final_results"]]
 
     def _time_remaining(self):
+        if self.state.get("paused_remaining") is not None:
+            return max(0, ceil(self.state["paused_remaining"]))
         if not self.state["phase_end_time"]:
             return None
         return max(0, ceil(self.state["phase_end_time"] - time.time()))
@@ -625,6 +742,11 @@ class Game:
             "phase": phase,
             "round_number": self.state["round_number"],
             "total_rounds": self.state["settings"]["total_rounds"],
+            "mature_rumors": self.state["settings"]["mature_rumors"],
+            "settings": {key: self.state["settings"][key] for key in ("total_rounds", "action_seconds", "vote_seconds")},
+            "setting_choices": {"total_rounds": ROUND_CHOICES, "action_seconds": ACTION_SECOND_CHOICES,
+                                "vote_seconds": VOTE_SECOND_CHOICES},
+            "paused": self.state.get("paused_remaining") is not None,
             "time_remaining": self._time_remaining(),
             "phase_duration": self._phase_duration(),
             "round_event": campus.describe(self.state.get("round_event")) if phase in ("action", "vote") else None,
@@ -682,12 +804,12 @@ class Game:
             "round_number": self.state["round_number"],
             "total_rounds": self.state["settings"]["total_rounds"],
             "mature_rumors": self.state["settings"]["mature_rumors"],
+            "paused": self.state.get("paused_remaining") is not None,
             "time_remaining": time_remaining,
             "phase_duration": self._phase_duration(),
             "round_event": campus.describe(self.state.get("round_event")) if self.state["phase"] in ("action", "vote") else None,
             "i_have_accused": viewer_pid in self.state.get("accused", []),
             "awards": self.state.get("awards"),
-            "you_are_host": viewer_pid == self.state["host_id"],
             "players": player_views,
             "rumors": rumor_views,
             "my_objective": my_objective,

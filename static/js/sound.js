@@ -146,6 +146,13 @@ window.ItanSound = (() => {
         voice({ type: "sawtooth", freq: 392, to: 180, attack: 0.02, decay: 0.75, gain: 0.14, filter: 1500, wet: 0.3 });
         voice({ type: "sawtooth", freq: 294, to: 120, at: 0.05, attack: 0.02, decay: 0.75, gain: 0.1, filter: 1300 });
         voice({ type: "sine", freq: 70, to: 35, at: 0.8, decay: 0.4, gain: 0.7 });
+      } else if (kind === "Snake") {
+        // A long hiss with a low rattle under it.
+        noise({ type: "highpass", freq: 4200, attack: 0.25, decay: 1.1, gain: 0.18 });
+        voice({ type: "sawtooth", freq: 98, to: 82, decay: 0.9, gain: 0.08, filter: 600 });
+      } else if (kind === "Saint") {
+        // A soft major chord, like a choir clearing its throat.
+        [523, 659, 784, 1047].forEach((f, i) => voice({ freq: f, at: i * 0.05, attack: 0.08, decay: 1.4, gain: 0.1, wet: 0.6 }));
       }
     }),
 
