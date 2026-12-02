@@ -38,7 +38,16 @@ class ConnectionManager:
     def __init__(self):
         self.active: dict[WebSocket, str] = {}
         self.screens: set[WebSocket] = set()   # shared TV / projector screens
-        self.broadcast_lock = asyncio.Lock()
+        self._lock = None
+
+    @property
+    def broadcast_lock(self):
+        # Made on first use, inside uvicorn's running loop. On Python 3.9 a
+        # lock created at import time is tied to a different loop and raises
+        # "attached to a different loop" as soon as two broadcasts overlap.
+        if self._lock is None:
+            self._lock = asyncio.Lock()
+        return self._lock
 
     async def connect(self, pid: str, ws: WebSocket):
         await ws.accept()

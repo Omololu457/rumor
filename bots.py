@@ -146,9 +146,11 @@ class Bot:
         if not others:
             return
         ballot = {pid: {"snake": 0, "honesty": 0} for pid in others}
+        budget = s.get("vote_budget", 3)
+        limit = s.get("vote_point_limit", 3)
         for category in ("snake", "honesty"):
-            for _ in range(3):  # VOTE_BUDGET points, at most 3 per person
-                choices = [pid for pid in others if ballot[pid][category] < 3]
+            for _ in range(budget):
+                choices = [pid for pid in others if ballot[pid][category] < limit]
                 ballot[random.choice(choices)][category] += 1
         accusable = [r for r in s["rumors"] if r.get("accusable")]
         if accusable and not s.get("i_have_accused") and random.random() < 0.35:

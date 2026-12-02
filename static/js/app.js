@@ -424,7 +424,7 @@
                     </label>`).join("")}
                 </div>
               </fieldset>
-              <button class="primary full" id="spread-${rumor.id}" data-command data-action="spread">Spread · +${state.my_character?.role === "Rumor Source" ? 3 : 2} Influence</button>
+              <button class="primary full" id="spread-${rumor.id}" data-command data-action="spread">Spread · +${(state.my_character?.role === "Rumor Source" ? 3 : 2) + (state.round_event?.key === "owambe" ? 2 : 0)} Influence</button>
             ` : '<p class="muted">Everyone else has received this rumor.</p>'}
           </div>
           ${rumor.your_intel ? "" : `
